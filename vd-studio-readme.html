@@ -10,9 +10,13 @@
 <div class="simple-page">
   <p class="section-kicker">Tools</p>
   <h1>VD Studio</h1>
-  <p>VD Studio turns rigged 3D models (<strong>.glb</strong>, <strong>.gltf</strong> and <strong>.fbx</strong>) into Ultima Online <strong>.vd</strong> animation files. It runs on your own computer in your browser; nothing is uploaded anywhere.</p>
+  <p>VD Studio renders rigged 3D creatures straight to Ultima Online <strong>.vd</strong> animation files without Blender. It supports <strong>.glb</strong>, binary <strong>.fbx</strong>, <strong>.psk/.psa</strong> and several game-specific conversion workflows. Everything runs on your own computer; nothing is uploaded.</p>
 
   <div class="tool-list">
+    <h3>Current version notes</h3>
+    <p>The model list can search all words in a name. Use <strong>Open file...</strong> for a one-off <strong>.glb</strong>, <strong>.fbx</strong> or <strong>.psk</strong> file, and <strong>Add animations...</strong> to attach <strong>.glb</strong>, <strong>.fbx</strong> or <strong>.psa</strong> animation files by matching bone names. <strong>L</strong> is the animal slot and <strong>H</strong> is the monster slot.</p>
+    <p>A C compiler is optional; when the launcher says <strong>native renderer: ON</strong>, rendering uses the fast path. The preview includes UOFiddler ground-point guides, and model position can be adjusted with the mouse or arrow keys.</p>
+
     <h3>What you need</h3>
     <p>Windows, macOS and Linux are supported. You need <a href="https://www.python.org/downloads/" target="_blank" rel="noopener noreferrer">Python 3.8 or newer</a>. On Windows, tick <strong>Add python.exe to PATH</strong> during installation.</p>
     <p>The Windows launcher installs the <strong>numpy</strong> and <strong>Pillow</strong> packages the first time it runs. Internet access is needed once for that installation.</p>
@@ -39,6 +43,13 @@
 
     <h3>Weapons and attachments</h3>
     <p>Put weapon or shield models in the <strong>weapons</strong> folder, or use <strong>Add weapon file...</strong> in the Attachments panel, then attach them to a creature bone.</p>
+    <p>You can also load a rider <strong>.vd</strong> and a stock mount in the Mount preview. Place the mount separately for the five directions; the offsets are used by every action when the file is built.</p>
+
+    <h3>Rooting and custom models</h3>
+    <p><strong>Stay</strong> mode keeps planted feet fixed. Walking and other travelling clips are anchored on the pelvis. Put custom <strong>.glb</strong> files in <strong>exports\custom</strong>, or add other model folders with <strong>--more "FOLDER"</strong>. Files with multiple texture sets show a <strong>Texture set</strong> selector.</p>
+
+    <h3>Game conversion tools</h3>
+    <p>The repository includes converters and notes for Silkroad Online, EverQuest II, Neverwinter Nights, Dragon Age: Origins, Mir 4, Might &amp; Magic IX/X, Phoenix Dynasty Online, Bless Unleashed, Heroes VII and Guild Wars 2. These produce <strong>.glb</strong> files for the normal studio workflow; each converter's report records skipped or incomplete assets.</p>
 
     <h3>Folders</h3>
     <p><strong>imported</strong> — your models<br><strong>output</strong> — finished .vd files and converted FBX copies<br><strong>weapons</strong> — attachment models</p>

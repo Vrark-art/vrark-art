@@ -47,7 +47,22 @@
     <p>Hover over a dropdown and turn the mouse wheel to move to the previous or next entry without opening it. This works for the folder and file lists on the Place page, and for the folder, camera and style lists in the render studio. Hold <strong>Ctrl</strong> or <strong>Shift</strong> to scroll the page as usual.</p>
 
     <h3>No pure black or white</h3>
-    <p>On the Place page, <strong>No black/white</strong> is enabled by default under Output. It applies to saved single items, sliced pieces, animation frames and preview files. Very dark or very light colours are adjusted so they are not lost in UO&rsquo;s colour limitations. Untick the option to save the colours exactly as rendered.</p>
+    <p>On the Place page, <strong>No black/white</strong> is enabled by default under Output. It applies to saved single items, sliced pieces, animation frames and preview files. Pure black is transparent in UO, so pixels where every channel is below 8 are lifted to (8, 8, 8), while pixels where every channel is 248 or more are pulled down to (247, 247, 247). The status line reports how many pixels changed. Untick the option to save colours exactly as rendered.</p>
+
+    <h3>Daz Studio content library</h3>
+    <p>The render studio can read props and scenes directly from a Daz Studio content folder, so they do not need to be exported first. Set the content folder and the folders to search, then browse or search for <strong>.duf</strong> scenes. <strong>Load whole scene</strong> keeps the scene together; <strong>Split into parts</strong> creates separate models. Converted models are kept in <strong>daz_cache</strong> and can be deleted at any time.</p>
+
+    <h3>Output folder</h3>
+    <p>The Build section has an output folder box with <strong>Browse...</strong>, <strong>Set</strong> and <strong>Show in Explorer</strong>. The choice is remembered in <strong>studio_settings.json</strong>, and the previous output folder remains available on the Place and slice page.</p>
+
+    <h3>Tilting and canvas size</h3>
+    <p>Under Camera and rotation, <strong>Tilt forwards / back</strong> and <strong>Tilt sideways</strong> lean a model before rendering. <strong>Pivot</strong> chooses whether it rotates around its centre or base. Under Quality and size, <strong>Canvas size</strong> offers the default size plus 768, 1024, 1536 and 2048 pixels for large models.</p>
+
+    <h3>Slice order</h3>
+    <p>Sliced pieces are ordered from left to right, with pieces in the same column going back to front. The numbering is kept in the preview, filenames and offsets CSV, so the files also sort correctly in Explorer and Fiddler. Empty tiles receive no number.</p>
+
+    <h3>Sharing looks</h3>
+    <p>Under Style, <strong>Export...</strong> saves the chosen look as a <strong>.uolook.json</strong> file, while <strong>Export all</strong> saves every look. <strong>Import...</strong> adds one or more looks without replacing your existing styles.</p>
 
     <h3>Important notes</h3>
     <p>Static model rendering uses the bind pose; animation sequences are handled separately on the Place and slice page. Shadows already baked into textures are not removed. The studio does not currently create UO item art (<strong>.mul</strong> or <strong>.uop</strong>) output.</p>
