@@ -10,58 +10,48 @@
 <div class="simple-page">
   <p class="section-kicker">Tools</p>
   <h1>VD Studio</h1>
-  <p>VD Studio renders rigged 3D creatures straight to Ultima Online <strong>.vd</strong> animation files without Blender. It supports <strong>.glb</strong>, binary <strong>.fbx</strong>, <strong>.psk/.psa</strong> and several game-specific conversion workflows. Everything runs on your own computer; nothing is uploaded.</p>
+  <p>VD Studio is a small portable browser tool that poses a 3D creature, renders it in the Ultima Online way and writes a <strong>.vd</strong> file. This lightweight version reads the formats listed below and has no game-specific converters. Everything runs on your own computer; nothing is uploaded.</p>
 
   <div class="tool-list">
-    <h3>Current version notes</h3>
-    <p>The model list can search all words in a name. Use <strong>Open file...</strong> for a one-off <strong>.glb</strong>, <strong>.fbx</strong> or <strong>.psk</strong> file, and <strong>Add animations...</strong> to attach <strong>.glb</strong>, <strong>.fbx</strong> or <strong>.psa</strong> animation files by matching bone names. <strong>L</strong> is the animal slot and <strong>H</strong> is the monster slot.</p>
-    <p>A C compiler is optional; when the launcher says <strong>native renderer: ON</strong>, rendering uses the fast path. The preview includes UOFiddler ground-point guides, and model position can be adjusted with the mouse or arrow keys.</p>
-
     <h3>What you need</h3>
-    <p>Windows, macOS and Linux are supported. You need <a href="https://www.python.org/downloads/" target="_blank" rel="noopener noreferrer">Python 3.8 or newer</a>. On Windows, tick <strong>Add python.exe to PATH</strong> during installation.</p>
-    <p>The Windows launcher installs the <strong>numpy</strong> and <strong>Pillow</strong> packages the first time it runs. Internet access is needed once for that installation.</p>
+    <p>You need <a href="https://www.python.org/downloads/" target="_blank" rel="noopener noreferrer">Python 3.8 or newer</a>, plus <strong>numpy</strong> and <strong>Pillow</strong>. Install them with <strong>pip install numpy pillow</strong>.</p>
 
     <h3>Starting it</h3>
-    <p>1. Unzip the folder somewhere; do not run it from inside the zip file.</p>
-    <p>2. Double-click <strong>Start VD Studio.bat</strong>. A black window stays open while the studio is running.</p>
-    <p>3. Your browser should open at <strong>http://localhost:8765</strong>. If it does not, enter that address manually.</p>
-    <p>4. To stop the studio, close the black window.</p>
+    <p>1. Unzip the portable folder and place your model files in <strong>models</strong>; sub-folders are allowed.</p>
+    <p>2. Double-click <strong>Start VD Studio portable.bat</strong> and open <strong>http://localhost:8765</strong>. Leave the black window open while you work.</p>
+    <p>3. Finished <strong>.vd</strong> files appear in <strong>vd_out</strong>.</p>
 
-    <h3>Adding models</h3>
-    <p>Models in the <strong>imported</strong> folder, including its sub-folders, appear in the model list. Sub-folders become groups in the drop-down list.</p>
-    <p>Use <strong>Import model...</strong> to select a model. For a <strong>.gltf</strong>, select the <strong>.gltf</strong>, its <strong>.bin</strong> file and its texture images together. <strong>Import folder...</strong> can be used for a complete folder with textures.</p>
-    <p>You can also copy files into the <strong>imported</strong> folder by hand, then reload the page. Imports never overwrite an existing file; duplicate names receive a suffix such as <strong>_2</strong>.</p>
-    <p><strong>Open file (not saved)...</strong> loads a model for the current session without adding it to the list.</p>
-    <p>A model needs a skeleton and animations to be useful. Extra animations can be added with <strong>Add animations...</strong>. For external FBX textures, use <strong>Auto-match from folder...</strong>.</p>
+    <h3>Readable formats</h3>
+    <p><strong>.glb</strong> supports meshes, skeletons, skinning, textures, vertex colours, cut-out alpha and multiple texture sets. Binary <strong>.fbx</strong> files from tools such as Mixamo or Daz Studio are supported; ASCII FBX is not. <strong>.psk</strong> models and <strong>.psa</strong> animations are supported, and extra <strong>.glb</strong>, <strong>.fbx</strong> or <strong>.psa</strong> animations can be attached by bone name. Existing <strong>.vd</strong> files are read-only and can be used as riders or mounts.</p>
 
     <h3>Making a .vd</h3>
     <p>1. Pick a model and click <strong>Load</strong>.</p>
     <p>2. Choose <strong>H</strong> for monsters or <strong>L</strong> for animals and mounts.</p>
     <p>3. Click <strong>Auto-map</strong> to fill the action table, then correct any rows manually.</p>
     <p>4. Set the size, camera angle, lighting and other options. Click an action to preview it.</p>
-    <p>5. Click <strong>Render .vd</strong>. The finished file appears in the <strong>output</strong> folder. Rendering again never overwrites an earlier file; it creates <strong>_v2</strong>, <strong>_v3</strong> and so on.</p>
+    <p>5. Click <strong>Render .vd</strong>. The finished file appears in <strong>vd_out</strong>. Files are named <strong>&lt;name&gt;[_downscaled]_vN_&lt;L|H&gt;.vd</strong> and are never overwritten; a matching <strong>.map.json</strong> is written next to each file.</p>
 
     <h3>Weapons and attachments</h3>
-    <p>Put weapon or shield models in the <strong>weapons</strong> folder, or use <strong>Add weapon file...</strong> in the Attachments panel, then attach them to a creature bone.</p>
-    <p>You can also load a rider <strong>.vd</strong> and a stock mount in the Mount preview. Place the mount separately for the five directions; the offsets are used by every action when the file is built.</p>
+    <p>The <strong>Weapon preview</strong> shows the textured model in 3D. Drag moves it, Shift+drag turns it, Ctrl+drag rolls it, right-drag turns the view, and the wheel zooms. <strong>Show bones</strong> draws every bone as a dot.</p>
+    <p>Load a rider <strong>.vd</strong> and optionally a stock mount in the <strong>Mount preview</strong>. The original rider and a stock horse are in <strong>vd_out\_riders</strong>.</p>
 
-    <h3>Rooting and custom models</h3>
-    <p><strong>Stay</strong> mode keeps planted feet fixed. Walking and other travelling clips are anchored on the pelvis. Put custom <strong>.glb</strong> files in <strong>exports\custom</strong>, or add other model folders with <strong>--more "FOLDER"</strong>. Files with multiple texture sets show a <strong>Texture set</strong> selector.</p>
+    <h3>Rooting, parts and texture sets</h3>
+    <p><strong>Stay</strong> mode keeps planted feet fixed. Walking and other travelling clips are anchored on the pelvis. Models with several meshes get a parts tick-list; gibs, cloth proxies and effect shells are hidden by default. Models with multiple texture sets show a <strong>Texture set</strong> selector.</p>
 
-    <h3>Game conversion tools</h3>
-    <p>The repository includes converters and notes for Silkroad Online, EverQuest II, Neverwinter Nights, Dragon Age: Origins, Mir 4, Might &amp; Magic IX/X, Phoenix Dynasty Online, Bless Unleashed, Heroes VII and Guild Wars 2. These produce <strong>.glb</strong> files for the normal studio workflow; each converter's report records skipped or incomplete assets.</p>
+    <h3>Folders and speed</h3>
+    <p><strong>models</strong> contains your input models and <strong>vd_out</strong> contains rendered files and the saved animation layouts. The included <strong>librastc.dll</strong> makes rendering about 25–30 times faster. If it cannot load, the studio falls back to slower code.</p>
 
-    <h3>Folders</h3>
-    <p><strong>imported</strong> — your models<br><strong>output</strong> — finished .vd files and converted FBX copies<br><strong>weapons</strong> — attachment models</p>
-    <p>Other folders can be used from a terminal, for example: <strong>python studio.py --models "D:\my models" --out "D:\my vd" --weapons "D:\my weapons"</strong>.</p>
+    <h3>Animation preview tab</h3>
+    <p>The <strong>Animation preview</strong> tab plays every animation in the loaded model without rendering a <strong>.vd</strong>. Search and filter clips, step through them with the arrow keys, scrub and change speed, rename labels, and assign clips to H or L actions. <strong>Save layout</strong> stores a complete H/L mapping in <strong>vd_out\_animation_layouts.json</strong>; the previous version is kept as <strong>.bak</strong>.</p>
 
-    <h3>macOS and Linux</h3>
-    <p>Install Python 3, then run <strong>python3 -m pip install numpy Pillow</strong> in a terminal in the VD Studio folder. Start it with <strong>./start.sh</strong> or <strong>python3 studio.py</strong>.</p>
+    <h3>Slot names</h3>
+    <p><strong>H</strong>: 0 Walk, 1 Idle, 2 Die1, 3 Die2, 4–6 Attack1–3, 7 AttackBow, 8 AttackCrossBow, 9 AttackThrow, 10 GetHit, 11 Pillage, 12 Stomp, 13 Cast2, 14 Cast3, 15 BlockRight, 16 BlockLeft, 17 Idle, 18 Fidget, 19 Fly, 20 TakeOff, 21 GetHitInAir.</p>
+    <p><strong>L</strong>: 0 Walk, 1 Run, 2 Idle, 3 Eat, 4 Alert, 5–6 Attack1–2, 7 GetHit, 8 Die1, 9 Idle, 10 Fidget, 11 LieDown, 12 Die2.</p>
 
     <h3>Troubleshooting</h3>
     <p><strong>Python was not found:</strong> install Python and make sure <strong>Add python.exe to PATH</strong> was selected on Windows.</p>
-    <p><strong>The page does not load:</strong> make sure the black window is still open. If port 8765 is already used, run <strong>python studio.py --port 8800</strong> and open <strong>http://localhost:8800</strong>.</p>
-    <p><strong>A model looks wrong:</strong> check that it has a skeleton and textures, try another Facing offset and use <strong>Auto-match from folder...</strong> for external textures.</p>
+    <p><strong>The page does not load:</strong> make sure the black window is still open and that you opened <strong>http://localhost:8765</strong>.</p>
+    <p><strong>A model looks wrong:</strong> check that it has a skeleton and textures, and try another Facing offset.</p>
     <p><strong>The page looks old after updating:</strong> press <strong>Ctrl+F5</strong> in the browser.</p>
   </div>
 </div>

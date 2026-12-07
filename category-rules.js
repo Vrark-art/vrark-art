@@ -80,6 +80,7 @@
   };
 
   const statics = {
+    walls: { label: 'Walls', terms: ['wall'] },
     furniture: {
       label: 'Furniture',
       children: ['furniture-tables', 'furniture-chairs', 'furniture-beds', 'furniture-cabinets', 'furniture-shelves', 'furniture-benches', 'furniture-other']

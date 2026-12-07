@@ -49,8 +49,18 @@
     <h3>No pure black or white</h3>
     <p>On the Place page, <strong>No black/white</strong> is enabled by default under Output. It applies to saved single items, sliced pieces, animation frames and preview files. Pure black is transparent in UO, so pixels where every channel is below 8 are lifted to (8, 8, 8), while pixels where every channel is 248 or more are pulled down to (247, 247, 247). The status line reports how many pixels changed. Untick the option to save colours exactly as rendered.</p>
 
+    <h3>Normal map strength</h3>
+    <p><strong>Normal map strength</strong> in the Light section controls how deep normal-map relief appears. 0 is flat, 1 uses the strength saved in the model, and values above 1 exaggerate it. At UO&rsquo;s small output sizes, values above 1 are often useful for walls.</p>
+
+    <h3>Wall builder</h3>
+    <p>The <strong>Wall builder</strong> at <strong>http://localhost:8766/walls</strong> renders complete wall sets with one texture, sized to match the original wall art. Choose a texture set, fit the plain walls with <strong>Auto fit</strong>, save that fit, and use <strong>Save all pieces</strong>. It supports plain walls, corners, pillars, windows, arches, doorways, multipart walls, half walls and base walls.</p>
+    <p>Enable <strong>save all pieces as a .zip with a preview picture</strong> to create one <strong>&lt;name&gt;_v1.zip</strong> and a matching <strong>&lt;name&gt;_v1_preview.png</strong>. The wall builder also supports separate top and bottom textures, extra texture folders, mirrored directions, and marking pieces that still need fitting.</p>
+
+    <h3>Hiding parts of a model</h3>
+    <p>The <strong>Hide parts</strong> section lets you hide individual model components or materials/textures before rendering. Hidden parts cast no shadow. Use <strong>Show all</strong>, <strong>Invert</strong> and the filter box to manage large models; hidden-part choices reset when another model is loaded.</p>
+
     <h3>Daz Studio content library</h3>
-    <p>The render studio can read props and scenes directly from a Daz Studio content folder, so they do not need to be exported first. Set the content folder and the folders to search, then browse or search for <strong>.duf</strong> scenes. <strong>Load whole scene</strong> keeps the scene together; <strong>Split into parts</strong> creates separate models. Converted models are kept in <strong>daz_cache</strong> and can be deleted at any time.</p>
+    <p>The render studio can read props and scenes directly from a Daz Studio content folder, so they do not need to be exported first. Set the content folder and optionally enter folders to search; leaving that list empty searches the whole library. Browse or search for <strong>.duf</strong> scenes. <strong>Load whole scene</strong> keeps the scene together; <strong>Split into parts</strong> creates separate models. Converted models are kept in <strong>daz_cache</strong> and can be deleted at any time.</p>
 
     <h3>Output folder</h3>
     <p>The Build section has an output folder box with <strong>Browse...</strong>, <strong>Set</strong> and <strong>Show in Explorer</strong>. The choice is remembered in <strong>studio_settings.json</strong>, and the previous output folder remains available on the Place and slice page.</p>
@@ -63,6 +73,9 @@
 
     <h3>Sharing looks</h3>
     <p>Under Style, <strong>Export...</strong> saves the chosen look as a <strong>.uolook.json</strong> file, while <strong>Export all</strong> saves every look. <strong>Import...</strong> adds one or more looks without replacing your existing styles.</p>
+
+    <h3>Multi for Fiddler</h3>
+    <p>After importing the sliced PNGs into Fiddler in numbered order, use <strong>Multi for Fiddler</strong> on the Place page to create a CSV for consecutive art slots. Choose the offsets CSV or sliced ZIP, enter the first art slot such as <strong>0x7646</strong>, and press <strong>Make Fiddler CSV</strong>. The new file contains the slot, position and size columns with no header.</p>
 
     <h3>Important notes</h3>
     <p>Static model rendering uses the bind pose; animation sequences are handled separately on the Place and slice page. Shadows already baked into textures are not removed. The studio does not currently create UO item art (<strong>.mul</strong> or <strong>.uop</strong>) output.</p>
