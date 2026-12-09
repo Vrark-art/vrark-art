@@ -13,10 +13,10 @@ const categoryName=new URLSearchParams(location.search).get('category'); const s
 const assetName=value=>String(value||'').trim().toLowerCase();
 const findNamed=(list,name)=>{const wanted=assetName(name), stripped=wanted.replace(/_(?:static|gump)$/,'');return ((list||[]).find(x=>{const actual=assetName(x.name);return actual===wanted||actual===stripped||actual.replace(/_(?:static|gump)$/,'')===stripped;})||null);};
 const relatedDownloads=item=>{
-  if(!/(?:\\s*-\\s*|_)P$/i.test(item.name)) return '';
-  const base=item.name.replace(/(?:\\s*-\\s*|_)P$/i,'').trim();
+  if(!/(?:\s*-\s*|_)P$/i.test(item.name)) return '';
+  const base=item.name.replace(/(?:\s*-\s*|_)P$/i,'').trim();
   const staticItem=findNamed(window.VRARK_STATIC_CATALOGUE,base+'_static');
-  const gumpItem=findNamed(window.VRARK_GUMP_CATALOGUE,base+'_gump');
+  const gumpItem=findNamed(window.VRARK_GUMP_CATALOGUE,item.name)||findNamed(window.VRARK_GUMP_CATALOGUE,base+'_gump');
   return (staticItem?'<br><a download href="'+direct(staticItem.id)+'">Download static item</a>':'')+(gumpItem?'<br><a download href="'+direct(gumpItem.id)+'">Download gump</a>':'');
 };
 document.querySelector('#heading').textContent=categoryName&&window.VRARK_CATEGORY_RULES.animation[categoryName]?window.VRARK_CATEGORY_RULES.animation[categoryName].label+' animations':slot?slot+'-slot animations':'Animations';
