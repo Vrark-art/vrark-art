@@ -4,7 +4,7 @@ document.addEventListener('DOMContentLoaded', () => {
   const fallback = 'assets/fallbacks/no-preview-available.png';
   const direct = id => `https://drive.google.com/uc?export=download&id=${encodeURIComponent(id)}`;
   const preview = id => id ? `https://drive.google.com/thumbnail?id=${encodeURIComponent(id)}&sz=w400` : fallback;
-  const allFiles = (window.VRARK_STATIC_CATALOGUE || []).slice().sort((a, b) => (Date.parse(b.createdTime || b.modifiedTime || 0) || 0) - (Date.parse(a.createdTime || a.modifiedTime || 0) || 0));
+  const allFiles = (window.VRARK_STATIC_CATALOGUE || []).slice().sort((a, b) => (Date.parse(b.modifiedTime || b.createdTime || 0) || 0) - (Date.parse(a.modifiedTime || a.createdTime || 0) || 0));
   const params = new URLSearchParams(location.search);
   const type = params.get('type') || 'all';
   const categoryName = params.get('category');

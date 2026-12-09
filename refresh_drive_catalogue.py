@@ -12,6 +12,7 @@ import re
 import urllib.error
 import urllib.request
 from datetime import datetime
+from email.utils import parsedate_to_datetime
 from pathlib import Path
 
 from google.auth.transport.requests import Request
@@ -26,9 +27,15 @@ WOW_EXPORT_ID = "1bd1EjfHBvbawVvwzMkYFwZIh3E4NxRfx"
 EQUIPMENT_ID = "1o4bDBFEEvejpungLx23uYFULPAgNrtyU"
 STATIC_ART_ID = "1bjh2n_k0BG-dkIqCAr8m_rJTR-VPxiwc"
 SLICED_ART_ID = "1GgBNBylziHEEIu29JEjV4lgiCUEaZzrR"
+ANIMATED_STATICS_ID = "147CNeWolbxxNbhaZWlc2ehc9MeHZoV6U"
+SPELL_EFFECTS_ID = "1otxIR-lr0h118pmL_YANSkyg7RwAMwhn"
+WALLS_ID = "1Jk9bfh6Q_Y6zNXFC7a0mozIJXRHkq4eO"
+TOOLS_ID = "1Wi9sdRWDykyNSpauoq_yf8dCtqEcI5ZH"
 GUMPS_ID = "1S1N2u18SzLNG4mVgDjsquFVL7x5u95np"
 PRAPILK_GUMP_ID = "10l39L46tqVuKpjjHamg6SACH1Xa0u5EI"
 SITE_URL = "https://vrark-art.github.io/vrark-art/"
+UO_DRAGON_ADDED = "2026-12-09T00:00:00Z"
+UO_HORIZON_ADDED = "2026-12-09T00:00:00Z"
 SNAPSHOT = ROOT / "catalogue_snapshot.json"
 WEBHOOK_FILE = ROOT / "discord_webhook.txt"
 CONTRIBUTORS = {
@@ -79,7 +86,7 @@ def make_entries(service, parent_id, contributor=None):
     for vd in vds:
         name = Path(vd["name"]).stem
         entries.append({"name": name, "vdId": vd["id"], "previewId": previews.get(name, {}).get("id"), "miniatureId": miniatures.get(name, {}).get("id"), **({"contributor": contributor} if contributor else {})})
-        dates[vd["id"]] = vd.get("createdTime") or vd.get("modifiedTime")
+        dates[vd["id"]] = vd.get("modifiedTime") or vd.get("createdTime")
     return entries, dates
 
 
@@ -98,7 +105,7 @@ def make_wow_entries(service):
     for vd in (f for f in vds if f["name"].lower().endswith(".vd")):
         name = Path(vd["name"]).stem
         entries.append({"name": name, "vdId": vd["id"], "previewId": previews.get(name, {}).get("id"), "miniatureId": miniatures.get(name, {}).get("id"), "contributor": "Vrark"})
-        dates[vd["id"]] = vd.get("createdTime") or vd.get("modifiedTime")
+        dates[vd["id"]] = vd.get("modifiedTime") or vd.get("createdTime")
     return entries, dates
 
 
@@ -113,7 +120,7 @@ def make_equipment_entries(service):
         preview = next((f for f in files if f["mimeType"].startswith("image/") and Path(f["name"]).stem == name and Path(f["name"]).suffix.lower() == ".gif"), previews.get(name))
         miniature = next((f for f in files if f["mimeType"].startswith("image/") and Path(f["name"]).stem == name and Path(f["name"]).suffix.lower() in {".png", ".bmp"}), miniatures.get(name))
         entries.append({"name": name, "vdId": vd["id"], "previewId": preview.get("id") if preview else None, "miniatureId": miniature.get("id") if miniature else None, "contributor": "Vrark"})
-        dates[vd["id"]] = vd.get("createdTime") or vd.get("modifiedTime")
+        dates[vd["id"]] = vd.get("modifiedTime") or vd.get("createdTime")
     return entries, dates
 
 
@@ -124,7 +131,7 @@ def make_static_entries(service):
     def walk(folder_id, category):
         for item in children(service, folder_id):
             if item["mimeType"] == "application/vnd.google-apps.folder":
-                if item["name"].strip().lower() != "sliced art":
+                if item["name"].strip().lower() not in {"sliced art", "walls"}:
                     walk(item["id"], category or item["name"])
                 continue
             name = item["name"]
@@ -141,9 +148,9 @@ def make_static_entries(service):
     return entries
 
 
-def make_sliced_static_entries(service):
-    """Import sliced-art ZIP files and pair them with *_preview images."""
-    files = children(service, SLICED_ART_ID)
+def make_paired_static_entries(service, folder_id, category):
+    """Import ZIP files from a category folder and pair them with *_preview images."""
+    files = children(service, folder_id)
     previews = {
         Path(item["name"]).stem[:-8].rstrip(" _-"): item
         for item in files
@@ -162,11 +169,141 @@ def make_sliced_static_entries(service):
             "name": base,
             "id": item["id"],
             "previewId": preview.get("id") if preview else None,
-            "category": "sliced art",
+            "category": category,
             "contributor": "Vrark",
             "mimeType": item["mimeType"],
             "createdTime": item.get("createdTime"),
             "modifiedTime": item.get("modifiedTime"),
+        })
+    return entries
+
+
+def make_sliced_static_entries(service):
+    return make_paired_static_entries(service, SLICED_ART_ID, "sliced art")
+
+
+def make_tool_entries(service, fiddler_release=None):
+    """Import tool ZIPs and optional *_preview images for the recent-upload page."""
+    files = children(service, TOOLS_ID)
+    previews = {
+        Path(item["name"]).stem[:-8].rstrip(" _-"): item
+        for item in files
+        if item["mimeType"].startswith("image/")
+        and Path(item["name"]).stem.lower().endswith("_preview")
+    }
+    names = {
+        "uo_static_render_studio": "Static Studio",
+        "vd_studio_by_vrark": "VD Studio",
+        "vrark-viewer": "Levy's download tool for Vrark-Art",
+        "vrark's gif tools v.46": "Vrark's GIF tools",
+        "statictools": "Blender static tool",
+        "animationtools": "Blender animation tool",
+        "vrarks_vd_exporter_install": "Blender .vd add-on",
+    }
+    entries = []
+    zip_bases = set()
+    for item in files:
+        name = item["name"]
+        lower = name.lower()
+        if not (lower.endswith(".zip") or "zip" in item["mimeType"]):
+            continue
+        base = Path(name).stem
+        zip_bases.add(base.casefold())
+        entries.append({
+            "name": names.get(base.casefold(), base),
+            "id": item["id"],
+            "previewId": previews.get(base, {}).get("id"),
+            "kind": "Tool",
+            "category": "Tools",
+            "contributor": "Vrark",
+            "mimeType": item["mimeType"],
+            "createdTime": item.get("createdTime"),
+            "modifiedTime": item.get("modifiedTime"),
+        })
+
+    fiddler_preview = next((item for base, item in previews.items() if "fiddler" in base.casefold()), None)
+    if fiddler_preview and "dramoor's fiddler" not in zip_bases:
+        release_id = str((fiddler_release or {}).get("id") or (fiddler_release or {}).get("tag_name") or "preview")
+        entries.append({
+            "name": "Dramoor's Fiddler",
+            "previewId": fiddler_preview["id"],
+            "url": "https://github.com/Dramoor/UOFiddler/releases",
+            "snapshotId": "github:dramoor-uofiddler:" + release_id,
+            "releaseId": release_id,
+            "kind": "Tool",
+            "category": "Tools",
+            "contributor": "Dramoor",
+            "createdTime": fiddler_preview.get("createdTime"),
+            "modifiedTime": (fiddler_release or {}).get("published_at") or fiddler_preview.get("modifiedTime"),
+        })
+    return entries
+
+
+def fetch_github_latest_release():
+    url = "https://api.github.com/repos/Dramoor/UOFiddler/releases/latest"
+    request = urllib.request.Request(url, headers={"Accept": "application/vnd.github+json", "User-Agent": "VrarkArtCatalogue/1.0"})
+    try:
+        with urllib.request.urlopen(request, timeout=20) as response:
+            return json.loads(response.read().decode("utf-8"))
+    except Exception as error:
+        print(f"GitHub release check failed: {error}")
+        return None
+
+
+def fetch_site_version(url, fallback):
+    request = urllib.request.Request(url, method="HEAD", headers={"User-Agent": "VrarkArtCatalogue/1.0"})
+    try:
+        with urllib.request.urlopen(request, timeout=20) as response:
+            last_modified = response.headers.get("Last-Modified")
+            etag = response.headers.get("ETag")
+        modified = parsedate_to_datetime(last_modified).astimezone().isoformat() if last_modified else fallback
+        return modified, etag or last_modified or fallback
+    except Exception as error:
+        print(f"Site update check failed for {url}: {error}")
+    return fallback, fallback
+
+
+def make_external_entries(service):
+    tool_files = children(service, TOOLS_ID)
+    previews = {
+        Path(item["name"]).stem[:-8].rstrip(" _-").casefold(): item
+        for item in tool_files
+        if item["mimeType"].startswith("image/")
+        and Path(item["name"]).stem.lower().endswith("_preview")
+    }
+    sites = [
+        {
+            "key": "uo-dragon",
+            "name": "The UO Dragon shard",
+            "description": "A heavily customised shard by Laravel. Check it out!",
+            "url": "https://uodragon.com/en/",
+            "added": UO_DRAGON_ADDED,
+            "contributor": "Laravel",
+            "preview": "uodragon-logo",
+        },
+        {
+            "key": "uo-horizon",
+            "name": "UO Horizon",
+            "description": "Home shard by Alkh3m and Vrark.",
+            "url": "https://www.uohorizon.com/",
+            "added": UO_HORIZON_ADDED,
+            "contributor": "UO Horizon",
+            "preview": "Horizon-logo",
+        },
+    ]
+    entries = []
+    for site in sites:
+        modified, fingerprint = fetch_site_version(site["url"], site["added"])
+        entries.append({
+            "name": site["name"],
+            "description": site["description"],
+            "url": site["url"],
+            "previewId": previews.get(site["preview"].casefold(), {}).get("id"),
+            "snapshotId": "site:" + site["key"] + ":" + fingerprint,
+            "kind": "Site",
+            "contributor": site["contributor"],
+            "createdTime": site["added"],
+            "modifiedTime": modified,
         })
     return entries
 
@@ -268,16 +405,28 @@ def main():
     dates.update(equipment_dates)
     base.extend(wow)
     base.extend(equipment)
-    static = make_static_entries(service) + make_sliced_static_entries(service) + make_contributor_static_entries(service)
+    static = (
+        make_static_entries(service)
+        + make_sliced_static_entries(service)
+        + make_paired_static_entries(service, ANIMATED_STATICS_ID, "animated statics")
+        + make_paired_static_entries(service, SPELL_EFFECTS_ID, "spell effects")
+        + make_paired_static_entries(service, WALLS_ID, "walls")
+        + make_contributor_static_entries(service)
+    )
     gumps = make_gump_entries(service)
     gumps.extend(make_named_gump_entries(service, [(ROOT_ID, "Vrark"), (EQUIPMENT_ID, "Vrark")] + [(folder_id, contributor) for contributor, folder_id in CONTRIBUTORS.items()]))
+    fiddler_release = fetch_github_latest_release()
+    tools = make_tool_entries(service, fiddler_release)
+    external = make_external_entries(service)
     write_js("drive-catalogue.js", "VRARK_DRIVE_CATALOGUE", base, "Generated from the current Vrark Art root Drive folder.")
     write_js("drive-contributors.js", "VRARK_CONTRIBUTOR_CATALOGUE", extras, "Generated from the Dramoor, Lassa and Prapilk Drive folders.")
-    write_js("drive-dates.js", "VRARK_DRIVE_DATES", dates, "Drive upload timestamps for chronological catalogue ordering.")
+    write_js("drive-dates.js", "VRARK_DRIVE_DATES", dates, "Drive timestamps for chronological catalogue ordering.")
     write_js("static-catalogue.js", "VRARK_STATIC_CATALOGUE", static, "Generated from the static-art and sliced-art Drive folders.")
     write_js("gump-catalogue.js", "VRARK_GUMP_CATALOGUE", gumps, "Generated from the root Gumps folder and Prapilk's Gump art folder.")
+    write_js("tool-catalogue.js", "VRARK_TOOL_CATALOGUE", tools, "Generated from the Tools and addons Drive folder.")
+    write_js("site-catalogue.js", "VRARK_SITE_CATALOGUE", external, "Generated from configured external site update checks.")
     current = ({"id": x["vdId"], "name": x["name"], "kind": "Animation"} for x in base + extras)
-    current = list(current) + [{"id": x["id"], "name": x["name"], "kind": "Static art"} for x in static] + [{"id": x["id"], "name": x["name"], "kind": "Gump art"} for x in gumps]
+    current = list(current) + [{"id": x["id"], "name": x["name"], "kind": "Static art"} for x in static] + [{"id": x["id"], "name": x["name"], "kind": "Gump art"} for x in gumps] + [{"id": x.get("snapshotId") or x.get("id") or x.get("url"), "name": x["name"], "kind": x.get("kind", "Tool")} for x in tools + external]
     previous = json.loads(SNAPSHOT.read_text(encoding="utf-8")) if SNAPSHOT.exists() else []
     previous_ids = {x["id"] for x in previous}
     added = [x for x in current if x["id"] not in previous_ids]
@@ -289,7 +438,7 @@ def main():
         print(f"Discord notification failed: HTTP {error.code} {error.reason}. Discord response: {detail}")
     except Exception as error:
         print(f"Discord notification failed: {error}")
-    print(f"Updated {len(base) + len(extras)} animations ({len(base)} Vrark, {len(extras)} contributor uploads), {len(static)} static-art files and {len(gumps)} gumps.")
+    print(f"Updated {len(base) + len(extras)} animations ({len(base)} Vrark, {len(extras)} contributor uploads), {len(static)} static-art files, {len(gumps)} gumps and {len(tools)} tools.")
 
 
 if __name__ == "__main__":
