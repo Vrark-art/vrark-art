@@ -55,6 +55,9 @@ h2 { margin: 0 0 18px; font-size: clamp(1.1rem, 2.2vw, 1.8rem); }
 .preview-modal { position: fixed; inset: 0; z-index: 1000; display: flex; align-items: center; justify-content: center; padding: 32px; background: rgba(0,0,0,.86); cursor: zoom-out; }
 .preview-modal img { display: block; max-width: 95vw; max-height: 92vh; width: auto; height: auto; object-fit: contain; image-rendering: auto; cursor: default; }
 .preview-modal-close { position: absolute; top: 18px; right: 24px; width: 42px; height: 42px; border: 1px solid #c9a56a; background: #24160f; color: #f1d49a; font: 28px/1 Georgia, serif; cursor: pointer; }
+.tool-description-content { max-width: 700px; max-height: 78vh; overflow: auto; padding: 28px 34px; border: 1px solid #7d5b37; background: #24160f; color: #f1d49a; box-shadow: inset 0 0 0 3px rgba(0,0,0,.18); cursor: default; }
+.tool-description-content h2 { margin-top: 0; color: #f1d49a; }
+.tool-description-content a { color: #f1d49a; }
 .tool-list h3 { margin: 28px 0 2px; font-size: 1.1rem; }
 .tool-list h3:first-child { margin-top: 24px; }
 .tool-list p { margin: 0 0 16px; }
