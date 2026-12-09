@@ -10,16 +10,17 @@
 <div class="simple-page">
   <p class="section-kicker">Tools</p>
   <h1>VD Studio</h1>
-  <p>VD Studio is a small portable browser tool that poses a 3D creature, renders it in the Ultima Online way and writes a <strong>.vd</strong> file. This lightweight version reads the formats listed below and has no game-specific converters. Everything runs on your own computer; nothing is uploaded.</p>
+  <p>VD Studio is a small portable browser tool that poses a 3D creature model, renders it in the Ultima Online way—8 directions, with one set of frames per action—and writes a <strong>.vd</strong> file. This lightweight version reads only the formats listed below and has no game-specific converters.</p>
 
   <div class="tool-list">
     <h3>What you need</h3>
     <p>You need <a href="https://www.python.org/downloads/" target="_blank" rel="noopener noreferrer">Python 3.8 or newer</a>, plus <strong>numpy</strong> and <strong>Pillow</strong>. Install them with <strong>pip install numpy pillow</strong>.</p>
 
     <h3>Starting it</h3>
-    <p>1. Unzip the portable folder and place your model files in <strong>models</strong>; sub-folders are allowed.</p>
-    <p>2. Double-click <strong>Start VD Studio portable.bat</strong> and open <strong>http://localhost:8765</strong>. Leave the black window open while you work.</p>
-    <p>3. Finished <strong>.vd</strong> files appear in <strong>vd_out</strong>.</p>
+    <p>1. Install <a href="https://www.python.org/downloads/" target="_blank" rel="noopener noreferrer">Python 3.8 or newer</a> with <strong>numpy</strong> and <strong>Pillow</strong> using <strong>pip install numpy pillow</strong>.</p>
+    <p>2. Put your model files in the <strong>models</strong> folder; sub-folders are allowed.</p>
+    <p>3. Double-click <strong>Start VD Studio portable.bat</strong> and open <strong>http://localhost:8765</strong>. Leave the black window open while you work.</p>
+    <p>4. Rendered <strong>.vd</strong> files appear in <strong>vd_out</strong>.</p>
 
     <h3>Readable formats</h3>
     <p><strong>.glb</strong> supports meshes, skeletons, skinning, textures, vertex colours, cut-out alpha and multiple texture sets. Binary <strong>.fbx</strong> files from tools such as Mixamo or Daz Studio are supported; ASCII FBX is not. <strong>.psk</strong> models and <strong>.psa</strong> animations are supported, and extra <strong>.glb</strong>, <strong>.fbx</strong> or <strong>.psa</strong> animations can be attached by bone name. Existing <strong>.vd</strong> files are read-only and can be used as riders or mounts.</p>
@@ -31,22 +32,42 @@
     <p>4. Set the size, camera angle, lighting and other options. Click an action to preview it.</p>
     <p>5. Click <strong>Render .vd</strong>. The finished file appears in <strong>vd_out</strong>. Files are named <strong>&lt;name&gt;[_downscaled]_vN_&lt;L|H&gt;.vd</strong> and are never overwritten; a matching <strong>.map.json</strong> is written next to each file.</p>
 
-    <h3>Weapons and attachments</h3>
-    <p>The <strong>Weapon preview</strong> shows the textured model in 3D. Drag moves it, Shift+drag turns it, Ctrl+drag rolls it, right-drag turns the view, and the wheel zooms. <strong>Show bones</strong> draws every bone as a dot.</p>
-    <p>Load a rider <strong>.vd</strong> and optionally a stock mount in the <strong>Mount preview</strong>. The original rider and a stock horse are in <strong>vd_out\_riders</strong>.</p>
+    <h3>Using the studio</h3>
+    <p><strong>Model list:</strong> every <strong>.glb</strong> under the models folder is listed, with a search box where all words must match. Double-click a model or click <strong>Load</strong>. <strong>Open file...</strong> can open any <strong>.glb</strong>, <strong>.fbx</strong> or <strong>.psk</strong>.</p>
+    <p><strong>Name:</strong> type the name of the <strong>.vd</strong>. L is the animal slot and H is the monster slot. The <strong>downscaled</strong> option is a checkbox. Files are named <strong>&lt;name&gt;[_downscaled]_vN_&lt;L|H&gt;.vd</strong> and are never overwritten; a matching <strong>.map.json</strong> is written next to each file.</p>
+    <p><strong>Table:</strong> for each UO action, choose an animation, frame count and from/to percentages. <strong>Auto-map</strong> suggests a first fill. The play button previews a row in the chosen direction, from 0 S to 4 N.</p>
+    <p><strong>Camera:</strong> adjust creature height in pixels, elevation, facing offset, canvas size, supersampling and model X/Y. Drag the preview or use the arrow keys to move the model; hold Shift for 5-pixel steps. <strong>Lock root</strong> keeps the model in place.</p>
+    <p><strong>Sunlight:</strong> adjust strength, shadow strength—self-shadow only—and light direction.</p>
+    <p><strong>Rooting:</strong> Stay mode keeps planted feet fixed. Walking, running and any clip that travels are anchored on the pelvis.</p>
+    <p><strong>Texture sets:</strong> when a <strong>.glb</strong> contains several texture sets, a <strong>Texture set</strong> drop-down appears under the preview and builds use the selected set.</p>
+    <p><strong>Parts:</strong> models made of several meshes get a tick-list. Gibs, cloth proxies and effect shells are hidden by default.</p>
 
-    <h3>Rooting, parts and texture sets</h3>
-    <p><strong>Stay</strong> mode keeps planted feet fixed. Walking and other travelling clips are anchored on the pelvis. Models with several meshes get a parts tick-list; gibs, cloth proxies and effect shells are hidden by default. Models with multiple texture sets show a <strong>Texture set</strong> selector.</p>
+    <h3>Mount and weapon preview</h3>
+    <p><strong>Mount preview:</strong> load a rider <strong>.vd</strong>—action 25 is <strong>Horse_Idle_01</strong>—and optionally a stock mount. The original UO rider and a stock horse are in <strong>vd_out\_riders</strong>.</p>
+    <p><strong>Weapon preview:</strong> the textured model is shown in 3D using WebGL. Drag moves the weapon, Shift+drag turns it, Ctrl+drag rolls it, right-drag turns the view and the wheel zooms. <strong>Show bones</strong> draws every bone as a dot.</p>
 
     <h3>Folders and speed</h3>
     <p><strong>models</strong> contains your input models and <strong>vd_out</strong> contains rendered files and the saved animation layouts. The included <strong>librastc.dll</strong> makes rendering about 25–30 times faster. If it cannot load, the studio falls back to slower code.</p>
 
     <h3>Animation preview tab</h3>
-    <p>The <strong>Animation preview</strong> tab plays every animation in the loaded model without rendering a <strong>.vd</strong>. Search and filter clips, step through them with the arrow keys, scrub and change speed, rename labels, and assign clips to H or L actions. <strong>Save layout</strong> stores a complete H/L mapping in <strong>vd_out\_animation_layouts.json</strong>; the previous version is kept as <strong>.bak</strong>.</p>
+    <p>The <strong>Animation preview</strong> tab, next to Mount preview and Weapon preview, plays every animation in the loaded model in the browser without rendering a <strong>.vd</strong>.</p>
+    <p><strong>Browsing:</strong> the list shows each animation and its length. Search matches the original and custom names. Filters show all, not mapped, mapped, not renamed or renamed clips. <strong>Prev</strong>, <strong>Next</strong>, the arrow keys and <strong>play all in turn</strong> step through the clips. Each table row also has small previous/next buttons.</p>
+    <p><strong>Playback:</strong> play or pause with Space, scrub, loop, play in place, choose a speed from 0.25× to 2×, select one of five view directions, drag to turn, use the wheel to zoom and right-drag to pan.</p>
+    <p><strong>Rename:</strong> type a name and press Enter or click <strong>Rename</strong>. This is only a label; the clip keeps its original name inside the file. Names are stored per folder, so models in the same folder that share a clip also share its name.</p>
+    <p><strong>Assign:</strong> choose an H action and/or an L action and click <strong>Assign to H / L</strong>. The “Mapped to” chips show where a clip is used.</p>
+    <p><strong>Layouts:</strong> <strong>Save layout</strong> stores the whole H and L mapping under a name. When a model loads without its own mapping, the best matching layout from the same folder is applied. Rows are matched by original clip name first and then by custom name. <strong>Apply</strong> applies a layout by hand and <strong>Delete</strong> removes one.</p>
+    <p><strong>Storage:</strong> layouts are stored in <strong>vd_out\_animation_layouts.json</strong>; the previous version is kept as <strong>.bak</strong>. The table mapping itself is kept in the browser.</p>
 
     <h3>Slot names</h3>
     <p><strong>H</strong>: 0 Walk, 1 Idle, 2 Die1, 3 Die2, 4–6 Attack1–3, 7 AttackBow, 8 AttackCrossBow, 9 AttackThrow, 10 GetHit, 11 Pillage, 12 Stomp, 13 Cast2, 14 Cast3, 15 BlockRight, 16 BlockLeft, 17 Idle, 18 Fidget, 19 Fly, 20 TakeOff, 21 GetHitInAir.</p>
     <p><strong>L</strong>: 0 Walk, 1 Run, 2 Idle, 3 Eat, 4 Alert, 5–6 Attack1–2, 7 GetHit, 8 Die1, 9 Idle, 10 Fidget, 11 LieDown, 12 Die2.</p>
+
+    <h3>Files and speed</h3>
+    <p><strong>studio.py</strong> is the server and <strong>index.html</strong> is the interface. Other main files include <strong>glbmodel.py</strong>, <strong>fbx.py</strong>, <strong>psk.py</strong>, <strong>meshconv.py</strong>, <strong>vdread.py</strong>, <strong>mm_to_vd.py</strong> (the <strong>.vd</strong> writer), <strong>outline.py</strong>, <strong>water.py</strong> and <strong>render.py</strong>, along with <strong>rastc.c</strong> and <strong>librastc.dll</strong>.</p>
+    <p><strong>librastc.dll</strong> makes rendering about 25–30 times faster. If it does not load, the studio falls back to slower code or compiles <strong>rastc.c</strong> if a C compiler is installed.</p>
+
+    <h3>Known limits</h3>
+    <p>Some long attacks drift, cut-out cards cast rectangular shadows, and clips named like a wait or idle loop are treated as locomotion.</p>
 
     <h3>Troubleshooting</h3>
     <p><strong>Python was not found:</strong> install Python and make sure <strong>Add python.exe to PATH</strong> was selected on Windows.</p>
