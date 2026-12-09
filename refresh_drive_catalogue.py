@@ -21,6 +21,8 @@ from google_auth_oauthlib.flow import InstalledAppFlow
 from googleapiclient.discovery import build
 
 ROOT = Path(__file__).resolve().parent
+VD_README = Path(r"E:\Repos\Game extraction\tools\dragon-age\vd_studio\release\README.md")
+STATIC_README = Path(r"E:\Repos\UO static render studio\release\README.md")
 SCOPES = ["https://www.googleapis.com/auth/drive.readonly"]
 ROOT_ID = "1Ul1f-0Q7wg9_R19sMJXd4LPbbtc5Fwo2"
 WOW_EXPORT_ID = "1bd1EjfHBvbawVvwzMkYFwZIh3E4NxRfx"
@@ -250,6 +252,80 @@ def fetch_github_latest_release():
         return None
 
 
+def fetch_github_releases(limit=10):
+    url = f"https://api.github.com/repos/Dramoor/UOFiddler/releases?per_page={limit}"
+    request = urllib.request.Request(url, headers={"Accept": "application/vnd.github+json", "User-Agent": "VrarkArtCatalogue/1.0"})
+    try:
+        with urllib.request.urlopen(request, timeout=20) as response:
+            return json.loads(response.read().decode("utf-8"))
+    except Exception as error:
+        print(f"GitHub release-history check failed: {error}")
+        return []
+
+
+def markdown_lines(text):
+    lines = []
+    for raw in (text or "").splitlines():
+        line = raw.strip()
+        if not line or line.startswith("<!--"):
+            continue
+        line = re.sub(r"^[-*+]\s+", "", line)
+        line = re.sub(r"`([^`]+)`", r"\1", line)
+        line = re.sub(r"\[([^]]+)\]\([^)]*\)", r"\1", line)
+        lines.append(line)
+    return lines
+
+
+def readme_changelog(path, program):
+    if not path.exists():
+        return [{"program": program, "title": "Changelog unavailable", "body": [f"The {program} README was not found on this computer."]}]
+    text = path.read_text(encoding="utf-8")
+    lines = text.splitlines()
+    start = next((index + 1 for index, line in enumerate(lines) if re.match(r"^##\s+(?:Changelog|Recent changes|Changes|Release notes)\s*$", line, re.I)), None)
+    if start is None:
+        return [{"program": program, "title": "No changelog entries yet", "body": ["Add a ## Changelog section to the README to show dated changes here."], "date": datetime.fromtimestamp(path.stat().st_mtime).astimezone().isoformat()}]
+    section = []
+    for line in lines[start:]:
+        if re.match(r"^##\s+", line):
+            break
+        section.append(line)
+    entries = []
+    current = None
+    for line in section:
+        heading = re.match(r"^###\s+(.+?)\s*$", line)
+        date_heading = re.match(r"^\*\*(\d{4}-\d{2}-\d{2})\*\*\s*$", line)
+        if heading or date_heading:
+            if current:
+                entries.append(current)
+            if date_heading:
+                current = {"program": program, "title": date_heading.group(1), "date": date_heading.group(1), "body": []}
+            else:
+                current = {"program": program, "title": heading.group(1), "body": []}
+            continue
+        if current:
+            current["body"].extend(markdown_lines(line))
+    if current:
+        entries.append(current)
+    return entries or [{"program": program, "title": "No changelog entries yet", "body": ["The README has a Changelog heading but no entries below it."]}]
+
+
+def make_program_updates(releases):
+    entries = []
+    for release in releases:
+        if release.get("draft") or release.get("prerelease"):
+            continue
+        entries.append({
+            "program": "Dramoor's Fiddler",
+            "title": release.get("name") or release.get("tag_name") or "Release",
+            "date": release.get("published_at") or release.get("created_at"),
+            "body": markdown_lines(release.get("body")) or ["See the GitHub release for details."],
+            "url": release.get("html_url") or "https://github.com/Dramoor/UOFiddler/releases",
+        })
+    entries.extend(readme_changelog(VD_README, "VD Studio"))
+    entries.extend(readme_changelog(STATIC_README, "Static Studio"))
+    return entries
+
+
 def fetch_site_version(url, fallback):
     request = urllib.request.Request(url, method="HEAD", headers={"User-Agent": "VrarkArtCatalogue/1.0"})
     try:
@@ -416,8 +492,10 @@ def main():
     gumps = make_gump_entries(service)
     gumps.extend(make_named_gump_entries(service, [(ROOT_ID, "Vrark"), (EQUIPMENT_ID, "Vrark")] + [(folder_id, contributor) for contributor, folder_id in CONTRIBUTORS.items()]))
     fiddler_release = fetch_github_latest_release()
+    fiddler_releases = fetch_github_releases()
     tools = make_tool_entries(service, fiddler_release)
     external = make_external_entries(service)
+    program_updates = make_program_updates(fiddler_releases)
     write_js("drive-catalogue.js", "VRARK_DRIVE_CATALOGUE", base, "Generated from the current Vrark Art root Drive folder.")
     write_js("drive-contributors.js", "VRARK_CONTRIBUTOR_CATALOGUE", extras, "Generated from the Dramoor, Lassa and Prapilk Drive folders.")
     write_js("drive-dates.js", "VRARK_DRIVE_DATES", dates, "Drive timestamps for chronological catalogue ordering.")
@@ -425,6 +503,7 @@ def main():
     write_js("gump-catalogue.js", "VRARK_GUMP_CATALOGUE", gumps, "Generated from the root Gumps folder and Prapilk's Gump art folder.")
     write_js("tool-catalogue.js", "VRARK_TOOL_CATALOGUE", tools, "Generated from the Tools and addons Drive folder.")
     write_js("site-catalogue.js", "VRARK_SITE_CATALOGUE", external, "Generated from configured external site update checks.")
+    write_js("program-updates.js", "VRARK_PROGRAM_UPDATES", program_updates, "Generated from Fiddler releases and the Studio README changelogs.")
     current = ({"id": x["vdId"], "name": x["name"], "kind": "Animation"} for x in base + extras)
     current = list(current) + [{"id": x["id"], "name": x["name"], "kind": "Static art"} for x in static] + [{"id": x["id"], "name": x["name"], "kind": "Gump art"} for x in gumps] + [{"id": x.get("snapshotId") or x.get("id") or x.get("url"), "name": x["name"], "kind": x.get("kind", "Tool")} for x in tools + external]
     previous = json.loads(SNAPSHOT.read_text(encoding="utf-8")) if SNAPSHOT.exists() else []
