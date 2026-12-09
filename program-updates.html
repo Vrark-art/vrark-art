@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Recent tool changes — Vrark Art</title>
+<link rel="stylesheet" href="styles.css?v=6">
+</head>
+<body>
+<div class="simple-page">
+  <p class="section-kicker">Tools</p>
+  <h1>Recent tool changes</h1>
+  <p>Recent releases and changelog entries for Dramoor's Fiddler, VD Studio and Static Studio.</p>
+  <div class="tool-list" id="program-updates">Loading updates…</div>
+</div>
+<script src="program-updates.js"></script>
+<script>
+const updates=window.VRARK_PROGRAM_UPDATES||[];
+const esc=value=>String(value??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const formatDate=value=>{const date=value?new Date(value):null;return date&&!Number.isNaN(date.valueOf())?date.toLocaleDateString(undefined,{year:'numeric',month:'long',day:'numeric'}):''};
+const renderBody=body=>{const lines=(body||[]).filter(Boolean);if(!lines.length)return '';return '<ul>'+lines.map(line=>'<li>'+esc(line)+'</li>').join('')+'</ul>';};
+document.querySelector('#program-updates').innerHTML=updates.length?updates.map(item=>'<article><h3>'+esc(item.program)+'</h3><p><strong>'+esc(item.title)+'</strong>'+(formatDate(item.date)?' · '+formatDate(item.date):'')+'</p>'+renderBody(item.body)+(item.url?'<p><a href="'+esc(item.url)+'" target="_blank" rel="noopener noreferrer">Open release or source</a></p>':'')+'</article>').join(''):'<p>No tool updates have been generated yet. Run the catalogue refresher after adding changelog entries to the Studio READMEs.</p>';
+</script>
+<script src="subpage-nav.js"></script>
+</body>
+</html>
