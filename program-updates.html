@@ -15,11 +15,14 @@
 </div>
 <script src="program-updates.js"></script>
 <script>
-const updates=window.VRARK_PROGRAM_UPDATES||[];
+const allUpdates=window.VRARK_PROGRAM_UPDATES||[];
+const toolFilter=new URLSearchParams(location.search).get('tool');
+const toolNames={fiddler:"Dramoor's Fiddler",'vd-studio':'VD Studio','static-studio':'Static Studio'};
+const updates=toolFilter&&toolNames[toolFilter]?allUpdates.filter(item=>item.program===toolNames[toolFilter]):allUpdates;
 const esc=value=>String(value??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const formatDate=value=>{const date=value?new Date(value):null;return date&&!Number.isNaN(date.valueOf())?date.toLocaleDateString(undefined,{year:'numeric',month:'long',day:'numeric'}):''};
 const renderBody=body=>{const lines=(body||[]).filter(Boolean);if(!lines.length)return '';return '<ul>'+lines.map(line=>'<li>'+esc(line)+'</li>').join('')+'</ul>';};
-document.querySelector('#program-updates').innerHTML=updates.length?updates.map(item=>'<article><h3>'+esc(item.program)+'</h3><p><strong>'+esc(item.title)+'</strong>'+(formatDate(item.date)?' · '+formatDate(item.date):'')+'</p>'+renderBody(item.body)+(item.url?'<p><a href="'+esc(item.url)+'" target="_blank" rel="noopener noreferrer">Open release or source</a></p>':'')+'</article>').join(''):'<p>No tool updates have been generated yet. Run the catalogue refresher after adding changelog entries to the Studio READMEs.</p>';
+document.querySelector('#program-updates').innerHTML=updates.length?updates.map(item=>'<article><h3>'+esc(item.program)+'</h3><p><strong>'+esc(item.title)+'</strong>'+(formatDate(item.date)?' · '+formatDate(item.date):'')+'</p>'+renderBody(item.body)+(item.url?'<p><a href="'+esc(item.url)+'" target="_blank" rel="noopener noreferrer">Open release or source</a></p>':'')+'</article>').join(''):(toolFilter&&toolNames[toolFilter]?'<p>No changelog entries have been generated for this tool yet.</p>':'<p>No tool updates have been generated yet. Run the catalogue refresher after adding changelog entries to the Studio READMEs.');
 </script>
 <script src="subpage-nav.js"></script>
 </body>

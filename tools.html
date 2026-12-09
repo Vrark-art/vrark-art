@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="en">
-<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Tools — Vrark Art</title><link rel="stylesheet" href="styles.css?v=7"><script src="tool-catalogue.js"></script><script src="preview-modal.js?v=2"></script></head>
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Tools — Vrark Art</title><link rel="stylesheet" href="styles.css?v=7"><script src="tool-catalogue.js"></script><script src="tool-metadata.js"></script><script src="preview-modal.js?v=2"></script><script src="download-counter.js?v=10"></script></head>
 <body><div class="simple-page"><p class="section-kicker">Resources</p><h1>Tools</h1><p>Miscellaneous tools for use with customising UO.</p><div class="notice-grid tools-grid" id="tool-grid"></div></div>
 <script>
 const fallback='assets/fallbacks/no-preview-available.png';
@@ -8,20 +8,8 @@ const catalogue=window.VRARK_TOOL_CATALOGUE||[];
 const direct=id=>id?'https://drive.google.com/uc?export=download&id='+encodeURIComponent(id):null;
 const preview=id=>id?'https://drive.google.com/thumbnail?id='+encodeURIComponent(id)+'&sz=w400':fallback;
 const esc=value=>String(value??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const toolData=[
-  {name:"Dramoor's Fiddler",url:'https://github.com/Dramoor/UOFiddler/releases',description:"Dramoor's custom version of UO Fiddler.",changelog:true,external:true},
-  {name:"Levy's download tool for Vrark-Art",id:'1v6gbFZIzkEMJB6FPd8fwe4bXbya7q2AD',description:'A tool for downloading and viewing animations from this site.',readme:'levy-download-tool-readme.html'},
-  {name:'VD Studio',id:'1uNV6MpktBCNhcG8Tb89nRffE71djtto1',description:'A tool to render animated 3D models directly to .vd files.',readme:'vd-studio-readme.html?v=4',changelog:true},
-  {name:'Static Studio',id:'1ND1PqeB47vi2IGwGGUDPKT3U9zeYSs7J',description:'A studio for rendering, aligning and slicing static art for UO.',readme:'static-studio-readme.html?v=5',changelog:true},
-  {name:'VD viewer by Kerlex',url:'https://benign-view-motion-hub.base44.app/',description:'View .vd files directly in your browser.',external:true},
-  {name:"Vrark's GIF tools",id:'1XuLpZ8FDphL3wf96Pe0FQVN2kDQfrzdR',description:'A tool for modifying and assembling .gif files to work with UO Fiddler.'},
-  {name:'Blender static tool',id:'1d82F5CPYnGVccRrXsIURChI82ycbywnE',description:'Blender add-on for rendering static art.'},
-  {name:'Blender animation tool',id:'1IDRmXCe9foQtSCqz_QltwlG-a5rtHd1X',description:'Blender add-on for rendering animations.'},
-  {name:'Blender .vd add-on',id:'15_fMSI8hrHlit3kTMrO34KY5KqPqOVMl',description:'Blender add-on for rendering directly to .vd. Requires 5 cameras in the scene to work.'},
-  {name:'WoW.export with .vd support',id:'1m15pPRO_YoK6sfQk1IyMnNtPVqTNMWSq',description:'A modified WoW.export model viewer with .vd support.'},
-  {name:'Source code for WoW.export with .vd support',id:'1fqPw1mP3_13d3C1ZkQTxpLnObbZ9dwlM',description:'The source code for the modified WoW.export model viewer.'}
-];
+const toolData=window.VRARK_TOOL_METADATA||[];
 const byId=new Map(catalogue.filter(x=>x.id).map(x=>[x.id,x]));
 const byName=new Map(catalogue.map(x=>[String(x.name||'').toLowerCase(),x]));
-document.querySelector('#tool-grid').innerHTML=toolData.map(tool=>{const item=byId.get(tool.id)||byName.get(tool.name.toLowerCase()),image=preview(item?.previewId),href=tool.url||direct(tool.id),attrs=tool.external?' target="_blank" rel="noopener noreferrer"':'';return '<section class="notice-card tool-card"><h3 class="animation-title">'+esc(tool.name)+'</h3><div class="animation-credit">Tool</div><div class="static-frame"><img src="'+image+'" alt="'+esc(tool.name)+'"></div><p><a href="#" class="tool-description-link" data-title="'+esc(tool.name)+'" data-description="'+esc(tool.description)+'"'+(tool.readme?' data-readme="'+esc(tool.readme)+'"':'')+'>Description</a></p><p class="download-links">'+(tool.changelog?'<a href="program-updates.html" target="_blank" rel="noopener noreferrer">Changelog</a> · ':'')+'<a href="'+href+'"'+attrs+'>Download tool</a></p></section>';}).join('');
+document.querySelector('#tool-grid').innerHTML=toolData.map(tool=>{const item=byId.get(tool.id)||byName.get(tool.name.toLowerCase()),image=preview(item?.previewId),href=tool.url||direct(tool.id),attrs=(tool.external?' target="_blank" rel="noopener noreferrer"':'')+(tool.id?' download':'');return '<section class="notice-card tool-card"><h3 class="animation-title">'+esc(tool.name)+'</h3><div class="animation-credit">Tool</div><div class="static-frame"><img src="'+image+'" alt="'+esc(tool.name)+'"></div><p><a href="#" class="tool-description-link" data-title="'+esc(tool.name)+'" data-description="'+esc(tool.description)+'"'+(tool.readme?' data-readme="'+esc(tool.readme)+'"':'')+'>Description</a></p><p class="download-links">'+(tool.changelog?'<a href="program-updates.html?tool='+encodeURIComponent(tool.slug)+'">Changelog</a> · ':'')+'<a href="'+href+'"'+attrs+'>Download tool</a></p></section>';}).join('');
 </script><script src="subpage-nav.js"></script></body></html>
