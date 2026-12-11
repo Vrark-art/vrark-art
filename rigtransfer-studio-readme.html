@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>RigTransfer Studio — Vrark Art</title>
+<link rel="stylesheet" href="styles.css?v=6">
+</head>
+<body>
+<div class="simple-page">
+  <p class="section-kicker">Tools</p>
+  <h1>RigTransfer Studio</h1>
+  <p>RigTransfer Studio is a desktop tool for transferring GLB animations to a target model by placing joint markers and building a matching target armature.</p>
+
+  <div class="tool-list">
+    <h3>Workflow</h3>
+    <ol>
+      <li>Load a source model containing an armature and one or more animations.</li>
+      <li>Load a target model, either a static mesh or an already rigged model.</li>
+      <li>Align the ghost source armature with the target model.</li>
+      <li>Place and adjust the joint markers.</li>
+      <li>Calculate automatic weights, then refine them with the weight-paint brush if needed.</li>
+      <li>Build the target rig and preview the source animations on the target model.</li>
+      <li>Export a rigged GLB containing the selected retargeted animations.</li>
+    </ol>
+
+    <h3>Controls</h3>
+    <ul>
+      <li>Drop a GLB/GLTF file on the left half of the 3D viewport for the source, or on the right half for the target.</li>
+      <li>Use Front, Side, Back, and Perspective views to position markers.</li>
+      <li>Select markers in the viewport or source-bone list. Use Ctrl-click to add markers to the selection.</li>
+      <li>Use the transform tool to move, rotate, or scale selected markers.</li>
+      <li>Save and reload marker layouts as JSON presets.</li>
+      <li>The weight-paint brush edits the selected bone’s influence on the target mesh.</li>
+    </ul>
+
+    <h3>Build on Windows</h3>
+    <p>Install Node.js and npm, then run <strong>Construire_EXE.bat</strong>. The script installs dependencies, builds the interface, and packages the Windows application in <strong>release/RigTransferStudio-win32-x64/</strong>. For development, run <strong>npm install</strong>, then <strong>npm start</strong>.</p>
+
+    <h3>Notes</h3>
+    <ul>
+      <li>The source model must contain an armature and animation data.</li>
+      <li>The exported GLB is built from the target mesh, the new armature, and the retargeted animations.</li>
+      <li>Automatic weights are an initial estimate. Complex creatures, overlapping limbs, unusual proportions, and non-standard bone hierarchies may require manual marker and weight adjustments.</li>
+      <li>RigTransfer Studio is a standalone GLB rigging and retargeting utility. It is not a Blender add-on and does not replace Blender’s full rigging toolset.</li>
+    </ul>
+  </div>
+
+  <p><a href="https://github.com/PerseidesAI/rigtransfer-studio" target="_blank" rel="noopener noreferrer">View the project on GitHub</a></p>
+</div>
+</body>
+</html>

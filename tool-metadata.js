@@ -1,5 +1,6 @@
 window.VRARK_TOOL_METADATA=[
   {name:"Dramoor's Fiddler",slug:'fiddler',url:'https://github.com/Dramoor/UOFiddler/releases',description:"Dramoor's custom version of UO Fiddler.",changelog:true,external:true},
+  {name:'RigTransfer Studio',slug:'rigtransfer-studio',url:'https://github.com/PerseidesAI/rigtransfer-studio',description:'A desktop tool for transferring GLB animations to a target model by placing joint markers and building a matching armature.',readme:'rigtransfer-studio-readme.html',preview:'assets/tools/rigtransfer-studio.png',modifiedTime:'2026-12-11T01:44:35Z',external:true},
   {name:"Levy's download tool for Vrark-Art",id:'1v6gbFZIzkEMJB6FPd8fwe4bXbya7q2AD',description:'A tool for downloading and viewing animations from this site.',readme:'levy-download-tool-readme.html'},
   {name:'VD Studio',slug:'vd-studio',id:'1uNV6MpktBCNhcG8Tb89nRffE71djtto1',description:'A tool to render animated 3D models directly to .vd files.',readme:'vd-studio-readme.html?v=4',changelog:true},
   {name:'Static Studio',slug:'static-studio',id:'1ND1PqeB47vi2IGwGGUDPKT3U9zeYSs7J',description:'A studio for rendering, aligning and slicing static art for UO.',readme:'static-studio-readme.html?v=5',changelog:true},

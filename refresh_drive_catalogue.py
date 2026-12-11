@@ -184,7 +184,7 @@ def make_sliced_static_entries(service):
     return make_paired_static_entries(service, SLICED_ART_ID, "sliced art")
 
 
-def make_tool_entries(service, fiddler_release=None):
+def make_tool_entries(service, fiddler_release=None, rigtransfer_repo=None):
     """Import tool ZIPs and optional *_preview images for the recent-upload page."""
     files = children(service, TOOLS_ID)
     previews = {
@@ -238,6 +238,18 @@ def make_tool_entries(service, fiddler_release=None):
             "createdTime": fiddler_preview.get("createdTime"),
             "modifiedTime": (fiddler_release or {}).get("published_at") or fiddler_preview.get("modifiedTime"),
         })
+    if rigtransfer_repo:
+        entries.append({
+            "name": "RigTransfer Studio",
+            "previewId": "assets/tools/rigtransfer-studio.png",
+            "url": "https://github.com/PerseidesAI/rigtransfer-studio",
+            "snapshotId": "github:perseidesai-rigtransfer-studio:" + str(rigtransfer_repo.get("pushed_at") or rigtransfer_repo.get("updated_at") or "unknown"),
+            "kind": "Tool",
+            "category": "Tools",
+            "contributor": "PerseidesAI",
+            "createdTime": rigtransfer_repo.get("created_at"),
+            "modifiedTime": rigtransfer_repo.get("pushed_at") or rigtransfer_repo.get("updated_at"),
+        })
     return entries
 
 
@@ -261,6 +273,17 @@ def fetch_github_releases(limit=10):
     except Exception as error:
         print(f"GitHub release-history check failed: {error}")
         return []
+
+
+def fetch_github_repo(owner, repo):
+    url = f"https://api.github.com/repos/{owner}/{repo}"
+    request = urllib.request.Request(url, headers={"Accept": "application/vnd.github+json", "User-Agent": "VrarkArtCatalogue/1.0"})
+    try:
+        with urllib.request.urlopen(request, timeout=20) as response:
+            return json.loads(response.read().decode("utf-8"))
+    except Exception as error:
+        print(f"GitHub repository check failed for {owner}/{repo}: {error}")
+        return None
 
 
 def markdown_lines(text):
@@ -493,7 +516,8 @@ def main():
     gumps.extend(make_named_gump_entries(service, [(ROOT_ID, "Vrark"), (EQUIPMENT_ID, "Vrark")] + [(folder_id, contributor) for contributor, folder_id in CONTRIBUTORS.items()]))
     fiddler_release = fetch_github_latest_release()
     fiddler_releases = fetch_github_releases()
-    tools = make_tool_entries(service, fiddler_release)
+    rigtransfer_repo = fetch_github_repo("PerseidesAI", "rigtransfer-studio")
+    tools = make_tool_entries(service, fiddler_release, rigtransfer_repo)
     external = make_external_entries(service)
     program_updates = make_program_updates(fiddler_releases)
     write_js("drive-catalogue.js", "VRARK_DRIVE_CATALOGUE", base, "Generated from the current Vrark Art root Drive folder.")
