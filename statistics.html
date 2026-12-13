@@ -1,1 +1,137 @@
-<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Statistics — Vrark Art</title><link rel="stylesheet" href="styles.css?v=6"><script src="download-counter.js?v=10"></script><script src="preview-modal.js"></script></head><body><div class="simple-page"><h1>Statistics</h1><p class="statistics-line"><strong>Total uploads:</strong> <span id="uploads">…</span></p><p class="statistics-line"><strong>Contributors:</strong> <span id="contributors">…</span></p><p class="statistics-line"><strong>Days online:</strong> <span id="days">…</span></p><div class="category-winners"><p class="statistics-line"><strong>Most downloaded animation:</strong> <span id="top-animation">…</span></p><p class="statistics-line"><strong>Most downloaded static art:</strong> <span id="top-static">…</span></p><p class="statistics-line"><strong>Most downloaded gump art:</strong> <span id="top-gump">…</span></p></div><p class="statistics-line"><strong>Total downloads:</strong> <span id="downloads">…</span></p><h2 class="statistics-heading">Most downloaded items:</h2><div class="notice-grid" id="top-downloads">Loading…</div></div><script src="drive-catalogue.js"></script><script src="drive-contributors.js"></script><script src="static-catalogue.js"></script><script src="gump-catalogue.js"></script><script>document.addEventListener('DOMContentLoaded',function(){const all=[...(window.VRARK_DRIVE_CATALOGUE||[]),...(window.VRARK_CONTRIBUTOR_CATALOGUE||[]),...(window.VRARK_STATIC_CATALOGUE||[]),...(window.VRARK_GUMP_CATALOGUE||[])];const byId=new Map();all.forEach(x=>{if(x.vdId)byId.set(x.vdId,x);if(x.id)byId.set(x.id,x);});const esc=x=>String(x||'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));const preview=id=>id?'https://drive.google.com/thumbnail?id='+encodeURIComponent(id)+'&sz=w400':'assets/fallbacks/no-preview-available.png';const direct=id=>'https://drive.google.com/uc?export=download&id='+encodeURIComponent(id);document.querySelector('#uploads').textContent=all.length;document.querySelector('#contributors').textContent=new Set(all.map(x=>x.contributor||'Vrark')).size;document.querySelector('#days').textContent=Math.max(0,Math.floor((Date.now()-new Date('2026-10-25T00:00:00Z'))/86400000));const e='https://vrark-art-counter.vrark-art.workers.dev';Promise.all([fetch(e+'/api/total-downloads').then(r=>r.json()),fetch(e+'/api/total-visits').then(r=>r.json()),fetch(e+'/api/top-downloads').then(r=>r.json())]).then(([d,v,t])=>{document.querySelector('#downloads').textContent=d.downloads||0;const winners={animation:null,static:null,gump:null};(t||[]).forEach(x=>{const i=byId.get(x.id);if(!i)return;const kind=i.vdId?'animation':(i.category&&/(static|sliced)/i.test(String(i.category))?'static':((window.VRARK_GUMP_CATALOGUE||[]).some(g=>g.id===x.id)?'gump':null));if(kind&&(!winners[kind]||x.downloads>winners[kind].downloads))winners[kind]={name:i.name,downloads:x.downloads};});document.querySelector('#top-animation').textContent=winners.animation?winners.animation.name+' ('+winners.animation.downloads+')':'None yet';document.querySelector('#top-static').textContent=winners.static?winners.static.name+' ('+winners.static.downloads+')':'None yet';document.querySelector('#top-gump').textContent=winners.gump?winners.gump.name+' ('+winners.gump.downloads+')':'None yet';const cards=(t||[]).map(x=>{const item=byId.get(x.id);if(!item)return '';const id=item.vdId||item.id;return '<section class="notice-card"><h3 class="animation-title">'+esc(item.name)+'</h3><div class="animation-credit">By '+esc(item.contributor||'Vrark')+'</div><div class="static-frame"><img src="'+preview(item.previewId)+'" alt="'+esc(item.name)+'"></div><p class="download-links"><a download href="'+direct(id)+'">Download '+(item.vdId?'.vd':'file')+'</a><span class="download-count">Total downloads: '+(x.downloads||0)+'</span></p></section>';}).join('');document.querySelector('#top-downloads').innerHTML=cards||'<p>No matching catalogue entries found.</p>';}).catch(()=>{document.querySelector('#top-downloads').innerHTML='<p>Statistics are temporarily unavailable.</p>';});});</script><script src="subpage-nav.js"></script></body></html>
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Statistics — Vrark Art</title>
+<link rel="stylesheet" href="styles.css?v=6">
+<script src="download-counter.js?v=10"></script>
+<script src="preview-modal.js"></script>
+</head>
+<body>
+<div class="simple-page">
+  <h1>Statistics</h1>
+  <p class="statistics-line"><strong>Total uploads:</strong> <span id="uploads">…</span></p>
+  <p class="statistics-line"><strong>Contributors:</strong> <span id="contributors">…</span></p>
+  <p class="statistics-line"><strong>Days online:</strong> <span id="days">…</span></p>
+  <div class="category-winners">
+    <p class="statistics-line"><strong>Most downloaded H-slot animation:</strong> <span id="top-animation-h">…</span></p>
+    <p class="statistics-line"><strong>Most downloaded L-slot animation:</strong> <span id="top-animation-l">…</span></p>
+    <p class="statistics-line"><strong>Most downloaded P-slot animation:</strong> <span id="top-animation-p">…</span></p>
+    <p class="statistics-line"><strong>Most downloaded static art:</strong> <span id="top-static">…</span></p>
+    <p class="statistics-line"><strong>Most downloaded sliced art:</strong> <span id="top-sliced">…</span></p>
+    <p class="statistics-line"><strong>Most downloaded animated statics:</strong> <span id="top-animated-statics">…</span></p>
+    <p class="statistics-line"><strong>Most downloaded spell effects:</strong> <span id="top-spell-effects">…</span></p>
+    <p class="statistics-line"><strong>Most downloaded wall sets:</strong> <span id="top-walls">…</span></p>
+    <p class="statistics-line"><strong>Most downloaded gump art:</strong> <span id="top-gump">…</span></p>
+  </div>
+  <p class="statistics-line"><strong>Total downloads:</strong> <span id="downloads">…</span></p>
+  <h2 class="statistics-heading">Most downloaded items:</h2>
+  <div class="notice-grid" id="top-downloads">Loading…</div>
+</div>
+<script src="drive-catalogue.js"></script>
+<script src="drive-contributors.js"></script>
+<script src="static-catalogue.js"></script>
+<script src="gump-catalogue.js"></script>
+<script>
+document.addEventListener('DOMContentLoaded', async function () {
+  const animations = [
+    ...(window.VRARK_DRIVE_CATALOGUE || []),
+    ...(window.VRARK_CONTRIBUTOR_CATALOGUE || [])
+  ];
+  const statics = window.VRARK_STATIC_CATALOGUE || [];
+  const gumps = window.VRARK_GUMP_CATALOGUE || [];
+  const all = [...animations, ...statics, ...gumps];
+  const byId = new Map();
+  all.forEach(item => {
+    if (item.vdId) byId.set(item.vdId, item);
+    if (item.id) byId.set(item.id, item);
+  });
+  const gumpIds = new Set(gumps.map(item => item.id));
+  const esc = value => String(value ?? '').replace(/[&<>"']/g, character => ({
+    '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+  }[character]));
+  const preview = id => id
+    ? 'https://drive.google.com/thumbnail?id=' + encodeURIComponent(id) + '&sz=w400'
+    : 'assets/fallbacks/no-preview-available.png';
+  const direct = id => 'https://drive.google.com/uc?export=download&id=' + encodeURIComponent(id);
+  const endpoint = 'https://vrark-art-counter.vrark-art.workers.dev';
+  const ids = [...new Set(all.map(item => item.vdId || item.id).filter(Boolean))];
+
+  async function getAllCounts() {
+    const counts = {};
+    for (let index = 0; index < ids.length; index += 40) {
+      const batch = ids.slice(index, index + 40);
+      const response = await fetch(endpoint + '/api/counts?ids=' + encodeURIComponent(batch.join(',')), {cache: 'no-store'});
+      Object.assign(counts, await response.json());
+    }
+    return counts;
+  }
+
+  const slotOf = item => {
+    const match = String(item.name || '').match(/(?:^|[_ -])([HLP])$/i);
+    return match ? match[1].toLowerCase() : '';
+  };
+  const staticTypeOf = item => {
+    const category = String(item.category || '').trim().toLowerCase();
+    if (category === 'sliced art') return 'sliced';
+    if (category === 'animated statics') return 'animated-statics';
+    if (category === 'spell effects') return 'spell-effects';
+    if (category === 'walls') return 'walls';
+    return 'static';
+  };
+
+  try {
+    const [total, top, counts] = await Promise.all([
+      fetch(endpoint + '/api/total-downloads', {cache: 'no-store'}).then(response => response.json()),
+      fetch(endpoint + '/api/top-downloads', {cache: 'no-store'}).then(response => response.json()),
+      getAllCounts()
+    ]);
+    document.querySelector('#uploads').textContent = all.length;
+    document.querySelector('#contributors').textContent = new Set(all.map(item => item.contributor || 'Vrark')).size;
+    document.querySelector('#days').textContent = Math.max(0, Math.floor((Date.now() - new Date('2026-10-25T00:00:00Z')) / 86400000));
+    document.querySelector('#downloads').textContent = total.downloads || 0;
+
+    const winners = {};
+    const consider = (key, item, downloads) => {
+      if (!key || downloads <= 0) return;
+      if (!winners[key] || downloads > winners[key].downloads) {
+        winners[key] = {name: item.name, downloads};
+      }
+    };
+    all.forEach(item => {
+      const id = item.vdId || item.id;
+      const downloads = Number(counts[id] || 0);
+      let key;
+      if (item.vdId) key = slotOf(item);
+      else if (gumpIds.has(id)) key = 'gump';
+      else key = staticTypeOf(item);
+      consider(key, item, downloads);
+    });
+    const winnerText = key => winners[key] ? winners[key].name + ' (' + winners[key].downloads + ')' : 'None yet';
+    document.querySelector('#top-animation-h').textContent = winnerText('h');
+    document.querySelector('#top-animation-l').textContent = winnerText('l');
+    document.querySelector('#top-animation-p').textContent = winnerText('p');
+    document.querySelector('#top-static').textContent = winnerText('static');
+    document.querySelector('#top-sliced').textContent = winnerText('sliced');
+    document.querySelector('#top-animated-statics').textContent = winnerText('animated-statics');
+    document.querySelector('#top-spell-effects').textContent = winnerText('spell-effects');
+    document.querySelector('#top-walls').textContent = winnerText('walls');
+    document.querySelector('#top-gump').textContent = winnerText('gump');
+
+    const cards = (top || []).map(result => {
+      const item = byId.get(result.id);
+      if (!item) return '';
+      const id = item.vdId || item.id;
+      const label = item.vdId ? '.vd' : (gumpIds.has(id) ? 'gump' : 'file');
+      return '<section class="notice-card"><h3 class="animation-title">' + esc(item.name) + '</h3><div class="animation-credit">By ' + esc(item.contributor || 'Vrark') + '</div><div class="static-frame"><img src="' + preview(item.previewId) + '" alt="' + esc(item.name) + '"></div><p class="download-links"><a download href="' + direct(id) + '">Download ' + label + '</a><span class="download-count">Total downloads: ' + (result.downloads || 0) + '</span></p></section>';
+    }).join('');
+    document.querySelector('#top-downloads').innerHTML = cards || '<p>No matching catalogue entries found.</p>';
+  } catch (_) {
+    document.querySelector('#top-downloads').innerHTML = '<p>Statistics are temporarily unavailable.</p>';
+  }
+});
+</script>
+<script src="subpage-nav.js"></script>
+</body>
+</html>
