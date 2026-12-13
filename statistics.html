@@ -56,22 +56,29 @@ document.addEventListener('DOMContentLoaded', async function () {
     : 'assets/fallbacks/no-preview-available.png';
   const direct = id => 'https://drive.google.com/uc?export=download&id=' + encodeURIComponent(id);
   const endpoint = 'https://vrark-art-counter.vrark-art.workers.dev';
-  const ids = [...new Set(all.map(item => item.vdId || item.id).filter(Boolean))];
-
-  async function getAllCounts() {
-    const counts = {};
-    for (let index = 0; index < ids.length; index += 40) {
-      const batch = ids.slice(index, index + 40);
-      const response = await fetch(endpoint + '/api/counts?ids=' + encodeURIComponent(batch.join(',')), {cache: 'no-store'});
-      Object.assign(counts, await response.json());
-    }
-    return counts;
-  }
-
   const slotOf = item => {
     const match = String(item.name || '').match(/(?:^|[_ -])([HLP])$/i);
     return match ? match[1].toLowerCase() : '';
   };
+  const detailedItems = [
+    ...gumps,
+    ...statics.filter(item => ['sliced art', 'animated statics', 'spell effects', 'walls'].includes(String(item.category || '').trim().toLowerCase())),
+    ...animations.filter(item => slotOf(item) === 'p')
+  ];
+
+  async function getDetailedCounts() {
+    const ids = [...new Set(detailedItems.map(item => item.vdId || item.id).filter(Boolean))];
+    const counts = {};
+    const batches = [];
+    for (let index = 0; index < ids.length; index += 40) batches.push(ids.slice(index, index + 40));
+    const results = await Promise.all(batches.map(batch =>
+      fetch(endpoint + '/api/counts?ids=' + encodeURIComponent(batch.join(',')), {cache: 'no-store'})
+        .then(response => response.json())
+    ));
+    results.forEach(result => Object.assign(counts, result));
+    return counts;
+  }
+
   const staticTypeOf = item => {
     const category = String(item.category || '').trim().toLowerCase();
     if (category === 'sliced art') return 'sliced';
@@ -82,42 +89,14 @@ document.addEventListener('DOMContentLoaded', async function () {
   };
 
   try {
-    const [total, top, counts] = await Promise.all([
+    const [total, top] = await Promise.all([
       fetch(endpoint + '/api/total-downloads', {cache: 'no-store'}).then(response => response.json()),
-      fetch(endpoint + '/api/top-downloads', {cache: 'no-store'}).then(response => response.json()),
-      getAllCounts()
+      fetch(endpoint + '/api/top-downloads', {cache: 'no-store'}).then(response => response.json())
     ]);
     document.querySelector('#uploads').textContent = all.length;
     document.querySelector('#contributors').textContent = new Set(all.map(item => item.contributor || 'Vrark')).size;
     document.querySelector('#days').textContent = Math.max(0, Math.floor((Date.now() - new Date('2026-10-25T00:00:00Z')) / 86400000));
     document.querySelector('#downloads').textContent = total.downloads || 0;
-
-    const winners = {};
-    const consider = (key, item, downloads) => {
-      if (!key || downloads <= 0) return;
-      if (!winners[key] || downloads > winners[key].downloads) {
-        winners[key] = {name: item.name, downloads};
-      }
-    };
-    all.forEach(item => {
-      const id = item.vdId || item.id;
-      const downloads = Number(counts[id] || 0);
-      let key;
-      if (item.vdId) key = slotOf(item);
-      else if (gumpIds.has(id)) key = 'gump';
-      else key = staticTypeOf(item);
-      consider(key, item, downloads);
-    });
-    const winnerText = key => winners[key] ? winners[key].name + ' (' + winners[key].downloads + ')' : 'None yet';
-    document.querySelector('#top-animation-h').textContent = winnerText('h');
-    document.querySelector('#top-animation-l').textContent = winnerText('l');
-    document.querySelector('#top-animation-p').textContent = winnerText('p');
-    document.querySelector('#top-static').textContent = winnerText('static');
-    document.querySelector('#top-sliced').textContent = winnerText('sliced');
-    document.querySelector('#top-animated-statics').textContent = winnerText('animated-statics');
-    document.querySelector('#top-spell-effects').textContent = winnerText('spell-effects');
-    document.querySelector('#top-walls').textContent = winnerText('walls');
-    document.querySelector('#top-gump').textContent = winnerText('gump');
 
     const cards = (top || []).map(result => {
       const item = byId.get(result.id);
@@ -127,6 +106,33 @@ document.addEventListener('DOMContentLoaded', async function () {
       return '<section class="notice-card"><h3 class="animation-title">' + esc(item.name) + '</h3><div class="animation-credit">By ' + esc(item.contributor || 'Vrark') + '</div><div class="static-frame"><img src="' + preview(item.previewId) + '" alt="' + esc(item.name) + '"></div><p class="download-links"><a download href="' + direct(id) + '">Download ' + label + '</a><span class="download-count">Total downloads: ' + (result.downloads || 0) + '</span></p></section>';
     }).join('');
     document.querySelector('#top-downloads').innerHTML = cards || '<p>No matching catalogue entries found.</p>';
+
+    getDetailedCounts().then(detailedCounts => {
+      const counts = {};
+      (top || []).forEach(result => { counts[result.id] = Number(result.downloads || 0); });
+      Object.assign(counts, detailedCounts);
+      const winners = {};
+      const consider = (key, item, downloads) => {
+        if (!key || downloads <= 0) return;
+        if (!winners[key] || downloads > winners[key].downloads) winners[key] = {name: item.name, downloads};
+      };
+      all.forEach(item => {
+        const id = item.vdId || item.id;
+        const downloads = Number(counts[id] || 0);
+        const key = item.vdId ? slotOf(item) : (gumpIds.has(id) ? 'gump' : staticTypeOf(item));
+        consider(key, item, downloads);
+      });
+      const winnerText = key => winners[key] ? winners[key].name + ' (' + winners[key].downloads + ')' : 'None yet';
+      document.querySelector('#top-animation-h').textContent = winnerText('h');
+      document.querySelector('#top-animation-l').textContent = winnerText('l');
+      document.querySelector('#top-animation-p').textContent = winnerText('p');
+      document.querySelector('#top-static').textContent = winnerText('static');
+      document.querySelector('#top-sliced').textContent = winnerText('sliced');
+      document.querySelector('#top-animated-statics').textContent = winnerText('animated-statics');
+      document.querySelector('#top-spell-effects').textContent = winnerText('spell-effects');
+      document.querySelector('#top-walls').textContent = winnerText('walls');
+      document.querySelector('#top-gump').textContent = winnerText('gump');
+    }).catch(() => {});
   } catch (_) {
     document.querySelector('#top-downloads').innerHTML = '<p>Statistics are temporarily unavailable.</p>';
   }
