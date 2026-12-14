@@ -10,70 +10,69 @@
 <div class="simple-page">
   <p class="section-kicker">Tools</p>
   <h1>VD Studio</h1>
-  <p>VD Studio is a small portable browser tool that poses a 3D creature model, renders it in the Ultima Online way—8 directions, with one set of frames per action—and writes a <strong>.vd</strong> file. This lightweight version reads only the formats listed below and has no game-specific converters.</p>
-
   <div class="tool-list">
-    <h3>What you need</h3>
-    <p>You need <a href="https://www.python.org/downloads/" target="_blank" rel="noopener noreferrer">Python 3.8 or newer</a>, plus <strong>numpy</strong> and <strong>Pillow</strong>. Install them with <strong>pip install numpy pillow</strong>.</p>
-
-    <h3>Starting it</h3>
-    <p>1. Install <a href="https://www.python.org/downloads/" target="_blank" rel="noopener noreferrer">Python 3.8 or newer</a> with <strong>numpy</strong> and <strong>Pillow</strong> using <strong>pip install numpy pillow</strong>.</p>
-    <p>2. Put your model files in the <strong>models</strong> folder; sub-folders are allowed.</p>
-    <p>3. Double-click <strong>Start VD Studio portable.bat</strong> and open <strong>http://localhost:8765</strong>. Leave the black window open while you work.</p>
-    <p>4. Rendered <strong>.vd</strong> files appear in <strong>vd_out</strong>.</p>
-
-    <h3>Readable formats</h3>
-    <p><strong>.glb</strong> supports meshes, skeletons, skinning, textures, vertex colours, cut-out alpha and multiple texture sets. Binary <strong>.fbx</strong> files from tools such as Mixamo or Daz Studio are supported; ASCII FBX is not. <strong>.psk</strong> models and <strong>.psa</strong> animations are supported, and extra <strong>.glb</strong>, <strong>.fbx</strong> or <strong>.psa</strong> animations can be attached by bone name. Existing <strong>.vd</strong> files are read-only and can be used as riders or mounts.</p>
-
-    <h3>Making a .vd</h3>
-    <p>1. Pick a model and click <strong>Load</strong>.</p>
-    <p>2. Choose <strong>H</strong> for monsters or <strong>L</strong> for animals and mounts.</p>
-    <p>3. Click <strong>Auto-map</strong> to fill the action table, then correct any rows manually.</p>
-    <p>4. Set the size, camera angle, lighting and other options. Click an action to preview it.</p>
-    <p>5. Click <strong>Render .vd</strong>. The finished file appears in <strong>vd_out</strong>. Files are named <strong>&lt;name&gt;[_downscaled]_vN_&lt;L|H&gt;.vd</strong> and are never overwritten; a matching <strong>.map.json</strong> is written next to each file.</p>
-
-    <h3>Using the studio</h3>
-    <p><strong>Model list:</strong> every <strong>.glb</strong> under the models folder is listed, with a search box where all words must match. Double-click a model or click <strong>Load</strong>. <strong>Open file...</strong> can open any <strong>.glb</strong>, <strong>.fbx</strong> or <strong>.psk</strong>.</p>
-    <p><strong>Name:</strong> type the name of the <strong>.vd</strong>. L is the animal slot and H is the monster slot. The <strong>downscaled</strong> option is a checkbox. Files are named <strong>&lt;name&gt;[_downscaled]_vN_&lt;L|H&gt;.vd</strong> and are never overwritten; a matching <strong>.map.json</strong> is written next to each file.</p>
-    <p><strong>Table:</strong> for each UO action, choose an animation, frame count and from/to percentages. <strong>Auto-map</strong> suggests a first fill. The play button previews a row in the chosen direction, from 0 S to 4 N.</p>
-    <p><strong>Camera:</strong> adjust creature height in pixels, elevation, facing offset, canvas size, supersampling and model X/Y. Drag the preview or use the arrow keys to move the model; hold Shift for 5-pixel steps. <strong>Lock root</strong> keeps the model in place.</p>
-    <p><strong>Sunlight:</strong> adjust strength, shadow strength—self-shadow only—and light direction.</p>
-    <p><strong>Rooting:</strong> Stay mode keeps planted feet fixed. Walking, running and any clip that travels are anchored on the pelvis.</p>
-    <p><strong>Texture sets:</strong> when a <strong>.glb</strong> contains several texture sets, a <strong>Texture set</strong> drop-down appears under the preview and builds use the selected set.</p>
-    <p><strong>Parts:</strong> models made of several meshes get a tick-list. Gibs, cloth proxies and effect shells are hidden by default.</p>
-
-    <h3>Mount and weapon preview</h3>
-    <p><strong>Mount preview:</strong> load a rider <strong>.vd</strong>—action 25 is <strong>Horse_Idle_01</strong>—and optionally a stock mount. The original UO rider and a stock horse are in <strong>vd_out\_riders</strong>.</p>
-    <p><strong>Weapon preview:</strong> the textured model is shown in 3D using WebGL. Drag moves the weapon, Shift+drag turns it, Ctrl+drag rolls it, right-drag turns the view and the wheel zooms. <strong>Show bones</strong> draws every bone as a dot.</p>
-
-    <h3>Folders and speed</h3>
-    <p><strong>models</strong> contains your input models and <strong>vd_out</strong> contains rendered files and the saved animation layouts. The included <strong>librastc.dll</strong> makes rendering about 25–30 times faster. If it cannot load, the studio falls back to slower code.</p>
-
-    <h3>Animation preview tab</h3>
-    <p>The <strong>Animation preview</strong> tab, next to Mount preview and Weapon preview, plays every animation in the loaded model in the browser without rendering a <strong>.vd</strong>.</p>
-    <p><strong>Browsing:</strong> the list shows each animation and its length. Search matches the original and custom names. Filters show all, not mapped, mapped, not renamed or renamed clips. <strong>Prev</strong>, <strong>Next</strong>, the arrow keys and <strong>play all in turn</strong> step through the clips. Each table row also has small previous/next buttons.</p>
-    <p><strong>Playback:</strong> play or pause with Space, scrub, loop, play in place, choose a speed from 0.25× to 2×, select one of five view directions, drag to turn, use the wheel to zoom and right-drag to pan.</p>
-    <p><strong>Rename:</strong> type a name and press Enter or click <strong>Rename</strong>. This is only a label; the clip keeps its original name inside the file. Names are stored per folder, so models in the same folder that share a clip also share its name.</p>
-    <p><strong>Assign:</strong> choose an H action and/or an L action and click <strong>Assign to H / L</strong>. The “Mapped to” chips show where a clip is used.</p>
-    <p><strong>Layouts:</strong> <strong>Save layout</strong> stores the whole H and L mapping under a name. When a model loads without its own mapping, the best matching layout from the same folder is applied. Rows are matched by original clip name first and then by custom name. <strong>Apply</strong> applies a layout by hand and <strong>Delete</strong> removes one.</p>
-    <p><strong>Storage:</strong> layouts are stored in <strong>vd_out\_animation_layouts.json</strong>; the previous version is kept as <strong>.bak</strong>. The table mapping itself is kept in the browser.</p>
-
-    <h3>Slot names</h3>
-    <p><strong>H</strong>: 0 Walk, 1 Idle, 2 Die1, 3 Die2, 4–6 Attack1–3, 7 AttackBow, 8 AttackCrossBow, 9 AttackThrow, 10 GetHit, 11 Pillage, 12 Stomp, 13 Cast2, 14 Cast3, 15 BlockRight, 16 BlockLeft, 17 Idle, 18 Fidget, 19 Fly, 20 TakeOff, 21 GetHitInAir.</p>
-    <p><strong>L</strong>: 0 Walk, 1 Run, 2 Idle, 3 Eat, 4 Alert, 5–6 Attack1–2, 7 GetHit, 8 Die1, 9 Idle, 10 Fidget, 11 LieDown, 12 Die2.</p>
-
-    <h3>Files and speed</h3>
-    <p><strong>studio.py</strong> is the server and <strong>index.html</strong> is the interface. Other main files include <strong>glbmodel.py</strong>, <strong>fbx.py</strong>, <strong>psk.py</strong>, <strong>meshconv.py</strong>, <strong>vdread.py</strong>, <strong>mm_to_vd.py</strong> (the <strong>.vd</strong> writer), <strong>outline.py</strong>, <strong>water.py</strong> and <strong>render.py</strong>, along with <strong>rastc.c</strong> and <strong>librastc.dll</strong>.</p>
-    <p><strong>librastc.dll</strong> makes rendering about 25–30 times faster. If it does not load, the studio falls back to slower code or compiles <strong>rastc.c</strong> if a C compiler is installed.</p>
-
-    <h3>Known limits</h3>
-    <p>Some long attacks drift, cut-out cards cast rectangular shadows, and clips named like a wait or idle loop are treated as locomotion.</p>
-
-    <h3>Troubleshooting</h3>
-    <p><strong>Python was not found:</strong> install Python and make sure <strong>Add python.exe to PATH</strong> was selected on Windows.</p>
-    <p><strong>The page does not load:</strong> make sure the black window is still open and that you opened <strong>http://localhost:8765</strong>.</p>
-    <p><strong>A model looks wrong:</strong> check that it has a skeleton and textures, and try another Facing offset.</p>
-    <p><strong>The page looks old after updating:</strong> press <strong>Ctrl+F5</strong> in the browser.</p>
+<h2>VD Studio by Vrark (portable)</h2>
+<p>A small desktop program that poses a 3D creature model, renders it in the Ultima Online way (8 directions, one set of frames per action) and writes a <code>.vd</code> file. It runs in its own window (or, if you prefer, in your web browser). This portable copy is the lightweight version: it only reads the file formats below and has no game-specific converters.</p>
+<h3>Start</h3>
+<ol>
+<li>Install Python 3.8 or newer from python.org (tick "Add python.exe to PATH" in the installer). Skip this if you already have it.</li>
+<li>Put your model files in the <code>models</code> folder (sub-folders are fine).</li>
+<li>Double-click <code>Start VD Studio.bat</code>. The first start installs numpy, Pillow and pywebview once (about a minute); after that the <strong>VD Studio by Vrark</strong> window opens. There is no console window to keep open: close the VD Studio window to quit.</li>
+<li>Rendered <code>.vd</code> files appear in <code>vd_out</code>. To use other folders, change <strong>Output</strong> in the program (see below) or write <code>models=...</code> and <code>out=...</code> lines in <code>VD_Studio_paths.txt</code> next to the program.</li>
+</ol>
+<p><strong>Prefer your web browser?</strong> Double-click <code>Start VD Studio (browser).bat</code> instead. It starts the same studio (same settings, same folders) and opens it in your default browser. Keep the black console window open while you work; closing it stops the studio. The studio stays locked: it needs a one-off key that is made on every start and that only the page the program opens has, so other web pages or programs cannot use it (they see "403"). The address therefore changes on every start; do not bookmark it, use the <code>.bat</code> each time. The browser version needs only numpy and Pillow.</p>
+<h3>Readable formats</h3>
+<ul>
+<li><code>.glb</code> (glTF binary): meshes, skeleton, skinning, textures, vertex colours, cut-out alpha (<code>MASK</code> and <code>BLEND</code> materials), models without UVs, files with several skins, several texture sets.</li>
+<li><code>.fbx</code> (binary FBX, for example from Mixamo or Daz Studio). ASCII FBX is not supported.</li>
+<li><code>.psk</code> (Unreal skeletal mesh) and <code>.psa</code> (Unreal animation).</li>
+<li>Extra animation files (<code>.glb</code>, <code>.fbx</code>, <code>.psa</code>) can be attached to a model with <strong>Add animations...</strong>; they are matched to the model by bone name.</li>
+<li>Read-only: <code>.vd</code> files, used as riders and mounts for the mount preview.</li>
+</ul>
+<h3>The window</h3>
+<p>The left column holds the settings in folding sections. Click a heading to fold or unfold it, or use <strong>Collapse all</strong> / <strong>Expand all</strong> at the top. The first time every section is open; after that the program remembers which ones you folded. The preview with its tabs (Mount preview, Weapon preview, Animation preview, Model viewer) is on the right.</p>
+<p>Everything you set is remembered between launches and kept in <code>VD_Studio_settings.json</code> next to the program (camera, canvas size, lighting, mappings, folded sections). Delete that file to go back to the defaults.</p>
+<h3>Using the studio</h3>
+<ul>
+<li><strong>Model:</strong> every <code>.glb</code> under the models folder, with a search box (all words must match). Double-click or <strong>Load</strong>. <strong>Open file...</strong> takes any <code>.glb</code>, <code>.fbx</code> or <code>.psk</code>. <strong>Mark saved / unsaved</strong> marks the selected model as already rendered by hand (useful when you renamed the <code>.vd</code>).</li>
+<li><strong>Hide models without animations:</strong> a tick-box under the model list. The studio checks the models of the selected game in the background (progress is shown) and hides the ones that carry no animation, plus models that a shared animation pack animates. Only the selected game is checked, and the results are remembered.</li>
+<li><strong>Clean up:</strong> moves or deletes the models without animations, or the ones you have already rendered, for the selected game only. You choose <strong>move to a trash folder</strong> or <strong>delete</strong>; the trash folder has separate sub-folders for the two reasons (<code>_trash\no animations</code> and <code>_trash\already rendered</code>) and a log. Nothing happens until you confirm a second time within a few seconds. A first click only counts the files and shows the size.</li>
+<li><strong>Name:</strong> type the name of the <code>.vd</code>. L = animal slot, H = monster slot; "downscaled" is a checkbox. Files are named <code>&lt;name&gt;[_downscaled]_vN_&lt;L|H&gt;.vd</code> and are never overwritten (a <code>.map.json</code> is written next to each one).</li>
+<li><strong>Output:</strong> <strong>Save .vd files to</strong> with <strong>Browse...</strong> (choose a folder) and <strong>Show in Explorer</strong>. The choice is remembered.</li>
+<li><strong>VD scan:</strong> the studio can tell which models you have already rendered. It looks for <code>.vd</code> files (matched by name) in the output folder and in any top folders you add here (<strong>Browse...</strong> / <strong>Add</strong>, <strong>Remove</strong>, <strong>Scan now</strong>; subfolders are included and it rescans by itself every 30 seconds). Tick <strong>Hide models I have already rendered</strong> to take those models off the list.</li>
+<li><strong>Table:</strong> for each UO action pick an animation, a frame count and from/to percentages. Auto-map suggests a first fill. The play button previews a row in the chosen direction (0 S ... 4 N).</li>
+<li><strong>Camera / size:</strong> creature height in px, elevation, facing offset, canvas size (512 x 512 to start with), supersampling, model X/Y (drag in the preview or use the arrow keys, 1 px, Shift = 5 px), lock root (in place).</li>
+<li><strong>Lighting:</strong> light strength, light size (0 = sharp, 1 = wide and soft), ambient light, shadow strength (self-shadow only), light direction, contrast, shadows and highlights; <strong>Reset light to defaults</strong> undoes it. <strong>Lighting presets:</strong> type a name and <strong>Save current</strong> to keep the settings as a preset; pick one in the list to apply it, <strong>Delete</strong> removes it. <strong>Export...</strong> / <strong>Export all</strong> write a <code>.vdlight.json</code> file (look in your Downloads folder) that someone else can load with <strong>Import...</strong>. Presets are stored in <code>light_styles.json</code> next to the program.</li>
+<li><strong>Rooting:</strong> stay mode keeps planted feet fixed; walk/run and any clip that travels are anchored on the pelvis.</li>
+<li><strong>Hold walk and run in place:</strong> a tick-box under *lock root*. Ticked (as before) the walk and run clips are anchored on the pelvis; untick it for models whose walk drifts or snaps back, so the clip plays free from its first frame.</li>
+<li><strong>Texture sets:</strong> when a <code>.glb</code> carries several texture sets, a <strong>Texture set</strong> drop-down appears under the preview and builds use the chosen set.</li>
+<li><strong>Texture quality and blur:</strong> under *Textures*. <strong>Texture quality</strong> shrinks every texture (colour, normal and glow maps) to 1024, 512, 256, 128, 64 or 32 px on its longer side before rendering; <strong>Texture blur</strong> softens them (0 = off; 1 is about one pixel of a 512 px texture, so big and small textures blur alike). Cut-out edges get no dark fringe. Both are remembered.</li>
+<li><strong>Parts:</strong> models made of several meshes get a tick-list; gibs, cloth proxies and fx shells are hidden by default.</li>
+<li><strong>Mount preview:</strong> load a rider <code>.vd</code> (action 25 = Horse_Idle_01) and optionally a stock mount. The original UO rider and a stock horse are in <code>vd_out\_riders</code>.</li>
+<li><strong>Weapon preview:</strong> the textured model in 3D, rest pose or one action row. Drag moves the weapon, Shift+drag turns it, Ctrl+drag rolls it, right-drag turns the view, wheel zooms. <strong>Show bones</strong> draws every bone as a dot.</li>
+<li><strong>Save as GIF:</strong> at the bottom of the right-hand panel. Press play on an action row, then <strong>Save GIFs (all 5 directions)</strong>: one transparent, animated GIF per direction (S, SW, W, NW, N) of that action, at the speed of the preview. <strong>Size</strong> is the canvas size or 512 / 384 / 256 / 128 px. <strong>Trim to the model</strong> cuts away the empty canvas (one box per GIF); <strong>Centre in the canvas</strong> keeps the canvas size and puts the model in its middle. This does not change the <code>.vd</code> alignment. GIFs go in the <code>gif</code> folder inside the output folder as <code>&lt;name&gt;_&lt;action&gt;_&lt;direction&gt;_vN.gif</code> and are never overwritten.</li>
+</ul>
+<h3>Model viewer</h3>
+<p>The <strong>Model viewer</strong> button (next to Animation preview) opens a page that shows a folder of models as pictures. Paste a folder or use <strong>Browse...</strong>, then <strong>Load</strong>; <strong>Make all previews</strong> draws the pictures once and keeps them. Filter by name, see the size of each model, tick models and copy or move them to another folder. <strong>Mark saved / unsaved</strong> in the *Selected* section marks models as already rendered, the same mark the main window uses. <strong>Back to VD Studio</strong> returns to the main window.</p>
+<h3>Animation preview tab</h3>
+<p>The tab <strong>Animation preview</strong> (next to Mount preview and Weapon preview) plays every animation of the loaded model, with no <code>.vd</code> render.</p>
+<ul>
+<li><strong>Browsing:</strong> the list shows each animation with its length. The search box matches the original and the custom name; the filter shows all, not mapped, mapped, not renamed or renamed. <strong>Prev / Next</strong>, the arrow keys and <strong>play all in turn</strong> step through the clips. Each table row also has small ◀ ▶ buttons.</li>
+<li><strong>Playback:</strong> play / pause (space), scrub bar, loop, in place, speed 0.25x to 2x, the five view directions, drag to turn, wheel to zoom, right-drag to pan.</li>
+<li><strong>Rename:</strong> type a name and press Enter or <strong>Rename</strong>. It is a label only; the clip keeps its original name inside the file. Names are stored per folder, so models in the same folder that share a clip share its name.</li>
+<li><strong>Assign:</strong> choose an H action and / or an L action and press <strong>Assign to H / L</strong>. The "Mapped to" chips show where a clip is used.</li>
+<li><strong>Layouts:</strong> <strong>Save layout</strong> stores the whole H and L mapping under a name. When a model loads without a mapping of its own, the best matching layout from the same folder is applied, matching rows by original clip name first and then by custom name. <strong>Apply</strong> applies a layout by hand, <strong>Delete</strong> removes it.</li>
+<li><strong>Storage:</strong> <code>vd_out\_animation_layouts.json</code> (the previous version is kept as <code>.bak</code>). The table mapping itself is kept in <code>VD_Studio_settings.json</code>.</li>
+</ul>
+<h3>Slot names</h3>
+<ul>
+<li>H: 0 Walk, 1 Idle, 2 Die1, 3 Die2, 4-6 Attack1-3, 7 AttackBow, 8 AttackCrossBow, 9 AttackThrow, 10 GetHit, 11 Pillage, 12 Stomp, 13 Cast2, 14 Cast3, 15 BlockRight, 16 BlockLeft, 17 Idle, 18 Fidget, 19 Fly, 20 TakeOff, 21 GetHitInAir.</li>
+<li>L: 0 Walk, 1 Run, 2 Idle, 3 Eat, 4 Alert, 5-6 Attack1-2, 7 GetHit, 8 Die1, 9 Idle, 10 Fidget, 11 LieDown, 12 Die2.</li>
+</ul>
+<h3>Files and speed</h3>
+<p><code>vd_studio_app.py</code> (the program window), <code>vd_studio_browser.py</code> (the same studio in your web browser), <code>theme\</code> (the look of the program; drop a font file named <code>buttons.ttf</code>, <code>.otf</code> or <code>.woff2</code> into <code>theme\fonts</code> to change the font of every button), <code>studio.py</code> (the engine behind it), <code>index.html</code> and <code>browse.html</code> (the screens), <code>glbmodel.py</code>, <code>fbx.py</code>, <code>psk.py</code>, <code>meshconv.py</code>, <code>vdread.py</code>, <code>vd_browse.py</code>, <code>mm_to_vd.py</code> (<code>.vd</code> writer), <code>outline.py</code>, <code>water.py</code>, <code>render.py</code> with <code>rastc.c</code> and <code>librastc.dll</code> (renderer). <code>librastc.dll</code> makes rendering about 25-30 times faster; if it does not load, the studio falls back to slower code, or compiles <code>rastc.c</code> if a C compiler is installed.</p>
+<h3>Known limits</h3>
+<p>Some long attacks drift; cut-out cards cast rectangular shadows; clips named like a wait/idle loop are treated as locomotion.</p>
   </div>
 </div>
 <script src="subpage-nav.js"></script>
