@@ -3,15 +3,15 @@
   let lastLookupKey = '';
 
   function prepareLinks() {
-    document.querySelectorAll('a[download], a[data-count-id]').forEach(link => {
-      if (/shrink miniature/i.test(link.textContent)) return;
+    document.querySelectorAll('a[download]').forEach(link => {
+      if (link.dataset.countId || /shrink miniature/i.test(link.textContent)) return;
 
-      const original = new URL(link.dataset.originalHref || link.href, location.href);
-      const id = link.dataset.countId || original.searchParams.get('id');
+      const original = new URL(link.href, location.href);
+      const id = original.searchParams.get('id');
       if (!id) return;
 
       link.dataset.countId = id;
-      link.dataset.countName = link.dataset.countName || link.textContent.trim();
+      link.dataset.countName = link.textContent.trim();
       link.dataset.originalHref = original.href;
       link.href = endpoint + '/download?id=' + encodeURIComponent(id) + '&name=' + encodeURIComponent(link.dataset.countName);
 
@@ -65,7 +65,6 @@
     const recordUrl = link.href;
     const originalHref = link.dataset.originalHref;
     const countUrl = endpoint + '/api/counts?ids=' + encodeURIComponent(link.dataset.countId);
-    const externalWindow = link.dataset.external === 'true' ? window.open('about:blank', '_blank') : null;
 
     fetch(recordUrl, { mode: 'no-cors', cache: 'no-store', keepalive: true })
       .catch(() => {})
@@ -78,13 +77,7 @@
       })
       .catch(() => {})
       .finally(() => {
-        if (externalWindow) {
-          externalWindow.location.href = originalHref || recordUrl;
-        } else if (link.dataset.external === 'true') {
-          window.open(originalHref || recordUrl, '_blank', 'noopener,noreferrer');
-        } else {
-          window.location.href = originalHref || recordUrl;
-        }
+        window.location.href = originalHref || recordUrl;
       });
   });
 
