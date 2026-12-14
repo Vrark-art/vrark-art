@@ -30,6 +30,7 @@
     <p class="statistics-line"><strong>Most downloaded spell effects:</strong> <span id="top-spell-effects">…</span></p>
     <p class="statistics-line"><strong>Most downloaded wall sets:</strong> <span id="top-walls">…</span></p>
     <p class="statistics-line"><strong>Most downloaded gump art:</strong> <span id="top-gump">…</span></p>
+    <p class="statistics-line"><strong>Most downloaded tool:</strong> <span id="top-tool">…</span></p>
   </div>
   <p class="statistics-line"><strong>Total downloads:</strong> <span id="downloads">…</span></p>
   <h2 class="statistics-heading">Most downloaded items:</h2>
@@ -39,6 +40,8 @@
 <script src="drive-contributors.js"></script>
 <script src="static-catalogue.js"></script>
 <script src="gump-catalogue.js"></script>
+<script src="tool-catalogue.js"></script>
+<script src="tool-metadata.js"></script>
 <script>
 document.addEventListener('DOMContentLoaded', async function () {
   const animations = [
@@ -47,6 +50,13 @@ document.addEventListener('DOMContentLoaded', async function () {
   ];
   const statics = window.VRARK_STATIC_CATALOGUE || [];
   const gumps = window.VRARK_GUMP_CATALOGUE || [];
+  const toolMetadata = window.VRARK_TOOL_METADATA || [];
+  const toolCatalogue = window.VRARK_TOOL_CATALOGUE || [];
+  const toolItems = toolMetadata.map(tool => {
+    const catalogueItem = toolCatalogue.find(item => item.id === tool.id || String(item.name || '').toLowerCase() === String(tool.name || '').toLowerCase());
+    const slug = tool.slug || String(tool.name || '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+    return {name: tool.name, countId: catalogueItem?.id || ('tool-' + slug)};
+  });
   const all = [...animations, ...statics, ...gumps];
   const byId = new Map();
   all.forEach(item => {
@@ -73,7 +83,7 @@ document.addEventListener('DOMContentLoaded', async function () {
   ];
 
   async function getDetailedCounts() {
-    const ids = [...new Set(detailedItems.map(item => item.vdId || item.id).filter(Boolean))];
+    const ids = [...new Set([...detailedItems.map(item => item.vdId || item.id), ...toolItems.map(item => item.countId)].filter(Boolean))];
     const counts = {};
     const batches = [];
     for (let index = 0; index < ids.length; index += 40) batches.push(ids.slice(index, index + 40));
@@ -128,6 +138,7 @@ document.addEventListener('DOMContentLoaded', async function () {
         const key = item.vdId ? slotOf(item) : (gumpIds.has(id) ? 'gump' : staticTypeOf(item));
         consider(key, item, downloads);
       });
+      toolItems.forEach(item => consider('tool', item, Number(counts[item.countId] || 0)));
       const winnerText = key => winners[key] ? winners[key].name + ' (' + winners[key].downloads + ')' : 'None yet';
       document.querySelector('#top-animation-h').textContent = winnerText('h');
       document.querySelector('#top-animation-l').textContent = winnerText('l');
@@ -138,6 +149,7 @@ document.addEventListener('DOMContentLoaded', async function () {
       document.querySelector('#top-spell-effects').textContent = winnerText('spell-effects');
       document.querySelector('#top-walls').textContent = winnerText('walls');
       document.querySelector('#top-gump').textContent = winnerText('gump');
+      document.querySelector('#top-tool').textContent = winnerText('tool');
     }).catch(() => {});
   } catch (_) {
     document.querySelector('#top-downloads').innerHTML = '<p>Statistics are temporarily unavailable.</p>';
