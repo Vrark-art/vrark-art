@@ -9,7 +9,13 @@
 <script src="preview-modal.js"></script>
 </head>
 <body>
-<div class="simple-page">
+<div class="simple-page statistics-page">
+  <img class="statistics-easter-egg" src="assets/themed/minotaur-easter-egg.gif" alt="" aria-hidden="true">
+  <script>
+    if (Math.random() < 0.35) {
+      document.querySelector('.statistics-easter-egg').src = 'assets/themed/minotaur-easter-egg-rare.gif';
+    }
+  </script>
   <h1>Statistics</h1>
   <p class="statistics-line"><strong>Total uploads:</strong> <span id="uploads">…</span></p>
   <p class="statistics-line"><strong>Contributors:</strong> <span id="contributors">…</span></p>
