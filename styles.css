@@ -76,9 +76,7 @@ footer::after { content: ""; position: absolute; right: 0; bottom: 0; width: min
 .footer-search, .footer-statistics, .footer-information, .footer-picks { position: relative; z-index: 1; }
 .footer-search, .footer-statistics, .footer-information, .footer-picks { display: block; width: 138px; height: 31px; margin: 0 6px; }
 .footer-search img, .footer-statistics img, .footer-information img, .footer-picks img { display: block; width: 138px; height: 31px; }
-.footer-picks { color: #fff0d4; text-decoration: none; font: bold .76rem Georgia, serif; text-align: center; }
-.footer-picks span { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; padding-top: 2px; text-shadow: 1px 1px 2px #160b05, 0 0 4px #160b05; white-space: nowrap; }
-.footer-picks:hover span { color: #ffe39a; }
+.footer-picks { text-decoration: none; }
 .footer-picks:focus-visible { outline: 2px solid #ffe39a; outline-offset: 2px; }
 @media (max-width: 760px) {
   .site-shell {
