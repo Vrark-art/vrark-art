@@ -38,6 +38,7 @@
 </div>
 <script src="drive-catalogue.js"></script>
 <script src="drive-contributors.js"></script>
+<script src="animation-preview.js"></script>
 <script src="static-catalogue.js"></script>
 <script src="gump-catalogue.js"></script>
 <script src="tool-catalogue.js"></script>
@@ -119,7 +120,7 @@ document.addEventListener('DOMContentLoaded', async function () {
       if (!item) return '';
       const id = item.vdId || item.id;
       const label = item.vdId ? '.vd' : (gumpIds.has(id) ? 'gump' : 'file');
-      return '<section class="notice-card"><h3 class="animation-title">' + esc(item.name) + '</h3><div class="animation-credit">By ' + esc(item.contributor || 'Vrark') + '</div><div class="static-frame"><img src="' + preview(item.previewId) + '" alt="' + esc(item.name) + '"></div><p class="download-links"><a download href="' + direct(id) + '">Download ' + label + '</a><span class="download-count">Total downloads: ' + (result.downloads || 0) + '</span></p></section>';
+      return '<section class="notice-card"><h3 class="animation-title">' + esc(item.name) + '</h3><div class="animation-credit">By ' + esc(item.contributor || 'Vrark') + '</div><div class="static-frame">' + (item.vdId ? window.vrarkAnimationPreviewImage(item) : '<img src="' + preview(item.previewId) + '" alt="' + esc(item.name) + '">') + '</div><p class="download-links"><a download href="' + direct(id) + '">Download ' + label + '</a><span class="download-count">Total downloads: ' + (result.downloads || 0) + '</span></p></section>';
     }).join('');
     document.querySelector('#top-downloads').innerHTML = cards || '<p>No matching catalogue entries found.</p>';
 
