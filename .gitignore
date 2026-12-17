@@ -1,0 +1,6 @@
+# Local Google Drive authentication and refresh state
+credentials.json
+token*.json
+discord_webhook.txt
+catalogue_snapshot.json
+__pycache__/
