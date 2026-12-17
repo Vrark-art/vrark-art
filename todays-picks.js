@@ -5,7 +5,12 @@
   ];
   const statics = window.VRARK_STATIC_CATALOGUE || [];
   const gumps = window.VRARK_GUMP_CATALOGUE || [];
-  const tools = window.VRARK_TOOL_METADATA || [];
+  const toolCatalogue = window.VRARK_TOOL_CATALOGUE || [];
+  const toolCatalogueByName = new Map(toolCatalogue.map(item => [String(item.name || '').toLowerCase(), item]));
+  const tools = (window.VRARK_TOOL_METADATA || []).map(tool => ({
+    ...(toolCatalogueByName.get(String(tool.name || '').toLowerCase()) || {}),
+    ...tool
+  }));
   const specialStaticCategories = new Set(['sliced art', 'spell effects', 'walls', 'animated statics']);
   const staticArt = statics.filter(item => !specialStaticCategories.has(String(item.category || '').trim().toLowerCase()));
   const onlyCategory = category => statics.filter(item => String(item.category || '').trim().toLowerCase() === category);

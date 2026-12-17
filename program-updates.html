@@ -10,14 +10,14 @@
 <div class="simple-page">
   <p class="section-kicker">Tools</p>
   <h1>Recent tool changes</h1>
-  <p>Recent releases and changelog entries for Dramoor's Fiddler, VD Studio and Static Studio.</p>
+  <p>Recent releases and changelog entries for community tools and Vrark's studios.</p>
   <div class="tool-list" id="program-updates">Loading updates…</div>
 </div>
 <script src="program-updates.js"></script>
 <script>
 const allUpdates=window.VRARK_PROGRAM_UPDATES||[];
 const toolFilter=new URLSearchParams(location.search).get('tool');
-const toolNames={fiddler:"Dramoor's Fiddler",'vd-studio':'VD Studio','static-studio':'Static Studio'};
+const toolNames={fiddler:"Dramoor's Fiddler",'rigtransfer-studio':'RigTransfer Studio','prapilk-fiddler-plugin':"Prapilk's Fiddler plugin",'vd-studio':'VD Studio','static-studio':'Static Studio'};
 const updates=toolFilter&&toolNames[toolFilter]?allUpdates.filter(item=>item.program===toolNames[toolFilter]):allUpdates;
 const esc=value=>String(value??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const formatDate=value=>{const date=value?new Date(value):null;return date&&!Number.isNaN(date.valueOf())?date.toLocaleDateString(undefined,{year:'numeric',month:'long',day:'numeric'}):''};

@@ -264,14 +264,14 @@ def fetch_github_latest_release():
         return None
 
 
-def fetch_github_releases(limit=10):
-    url = f"https://api.github.com/repos/Dramoor/UOFiddler/releases?per_page={limit}"
+def fetch_github_releases(owner="Dramoor", repo="UOFiddler", limit=10):
+    url = f"https://api.github.com/repos/{owner}/{repo}/releases?per_page={limit}"
     request = urllib.request.Request(url, headers={"Accept": "application/vnd.github+json", "User-Agent": "VrarkArtCatalogue/1.0"})
     try:
         with urllib.request.urlopen(request, timeout=20) as response:
             return json.loads(response.read().decode("utf-8"))
     except Exception as error:
-        print(f"GitHub release-history check failed: {error}")
+        print(f"GitHub release-history check failed for {owner}/{repo}: {error}")
         return []
 
 
@@ -332,18 +332,24 @@ def readme_changelog(path, program):
     return entries or [{"program": program, "title": "No changelog entries yet", "body": ["The README has a Changelog heading but no entries below it."]}]
 
 
-def make_program_updates(releases):
+def make_program_updates(releases, rigtransfer_releases=None, prapilk_releases=None):
     entries = []
-    for release in releases:
-        if release.get("draft") or release.get("prerelease"):
-            continue
-        entries.append({
-            "program": "Dramoor's Fiddler",
-            "title": release.get("name") or release.get("tag_name") or "Release",
-            "date": release.get("published_at") or release.get("created_at"),
-            "body": markdown_lines(release.get("body")) or ["See the GitHub release for details."],
-            "url": release.get("html_url") or "https://github.com/Dramoor/UOFiddler/releases",
-        })
+    release_sources = [
+        (releases, "Dramoor's Fiddler", "https://github.com/Dramoor/UOFiddler/releases"),
+        (rigtransfer_releases or [], "RigTransfer Studio", "https://github.com/PerseidesAI/rigtransfer-studio/releases"),
+        (prapilk_releases or [], "Prapilk's Fiddler plugin", "https://github.com/Prapilk/Granny3D/releases"),
+    ]
+    for source_releases, program, fallback_url in release_sources:
+        for release in source_releases:
+            if release.get("draft") or release.get("prerelease"):
+                continue
+            entries.append({
+                "program": program,
+                "title": release.get("name") or release.get("tag_name") or "Release",
+                "date": release.get("published_at") or release.get("created_at"),
+                "body": markdown_lines(release.get("body")) or ["See the GitHub release for details."],
+                "url": release.get("html_url") or fallback_url,
+            })
     entries.extend(readme_changelog(VD_README, "VD Studio"))
     entries.extend(readme_changelog(STATIC_README, "Static Studio"))
     return entries
@@ -516,10 +522,12 @@ def main():
     gumps.extend(make_named_gump_entries(service, [(ROOT_ID, "Vrark"), (EQUIPMENT_ID, "Vrark")] + [(folder_id, contributor) for contributor, folder_id in CONTRIBUTORS.items()]))
     fiddler_release = fetch_github_latest_release()
     fiddler_releases = fetch_github_releases()
+    rigtransfer_releases = fetch_github_releases("PerseidesAI", "rigtransfer-studio")
+    prapilk_releases = fetch_github_releases("Prapilk", "Granny3D")
     rigtransfer_repo = fetch_github_repo("PerseidesAI", "rigtransfer-studio")
     tools = make_tool_entries(service, fiddler_release, rigtransfer_repo)
     external = make_external_entries(service)
-    program_updates = make_program_updates(fiddler_releases)
+    program_updates = make_program_updates(fiddler_releases, rigtransfer_releases, prapilk_releases)
     write_js("drive-catalogue.js", "VRARK_DRIVE_CATALOGUE", base, "Generated from the current Vrark Art root Drive folder.")
     write_js("drive-contributors.js", "VRARK_CONTRIBUTOR_CATALOGUE", extras, "Generated from the Dramoor, Lassa and Prapilk Drive folders.")
     write_js("drive-dates.js", "VRARK_DRIVE_DATES", dates, "Drive timestamps for chronological catalogue ordering.")
@@ -527,7 +535,7 @@ def main():
     write_js("gump-catalogue.js", "VRARK_GUMP_CATALOGUE", gumps, "Generated from the root Gumps folder and Prapilk's Gump art folder.")
     write_js("tool-catalogue.js", "VRARK_TOOL_CATALOGUE", tools, "Generated from the Tools and addons Drive folder.")
     write_js("site-catalogue.js", "VRARK_SITE_CATALOGUE", external, "Generated from configured external site update checks.")
-    write_js("program-updates.js", "VRARK_PROGRAM_UPDATES", program_updates, "Generated from Fiddler releases and the Studio README changelogs.")
+    write_js("program-updates.js", "VRARK_PROGRAM_UPDATES", program_updates, "Generated from community GitHub releases and the Studio README changelogs.")
     current = ({"id": x["vdId"], "name": x["name"], "kind": "Animation"} for x in base + extras)
     current = list(current) + [{"id": x["id"], "name": x["name"], "kind": "Static art"} for x in static] + [{"id": x["id"], "name": x["name"], "kind": "Gump art"} for x in gumps] + [{"id": x.get("snapshotId") or x.get("id") or x.get("url"), "name": x["name"], "kind": x.get("kind", "Tool")} for x in tools + external]
     previous = json.loads(SNAPSHOT.read_text(encoding="utf-8")) if SNAPSHOT.exists() else []
