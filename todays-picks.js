@@ -90,7 +90,7 @@
         : category.key.endsWith('-art') || ['spell-effects', 'walls', 'gump-art'].includes(category.key)
           ? (item.id ? '<a download href="https://drive.google.com/uc?export=download&id=' + encodeURIComponent(item.id) + '">Download ' + downloadLabel + '</a>' : '')
           : actionFor(item);
-    return '<section class="notice-card today-pick-card"><p class="section-kicker">' + category.label + '</p><h2 class="animation-title">' + escapeHtml(item.name) + '</h2><div class="static-frame">' + imageFor(item) + '</div><div class="animation-credit">By ' + escapeHtml(item.contributor || 'Vrark') + '</div><p class="download-links">' + link + '<br><a href="' + category.href + '">Browse ' + category.label + '</a></p></section>';
+    return '<section class="notice-card today-pick-card"><p class="section-kicker">' + category.label + '</p><h2 class="animation-title">' + escapeHtml(item.name) + '</h2><div class="animation-credit">By ' + escapeHtml(item.contributor || 'Vrark') + '</div><div class="static-frame">' + imageFor(item) + '</div><p class="download-links">' + link + '<br><a href="' + category.href + '">Browse ' + category.label + '</a></p></section>';
   }).join('');
 
   const now = new Date();
