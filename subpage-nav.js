@@ -5,6 +5,7 @@ document.addEventListener('DOMContentLoaded', () => {
   if (!content) return;
   const shell = document.createElement('div'); shell.className = 'site-shell';
   shell.innerHTML = '<header class="top-banner"><img class="animated-gears" src="assets/themed/christmas/legacy/gears.gif" alt="Animated gears"><img class="top-title" src="assets/themed/christmas/legacy/top-title-v2.png?v=1" alt="Vrark art"></header><div class="site-body">' + nav + '<main class="content-panel"><div class="content-inner"></div></main></div><footer><a class="footer-statistics" href="statistics.html"><img src="assets/themed/christmas/buttons/statistics.png" alt="Statistics"></a><a class="footer-search" href="search.html"><img src="assets/themed/christmas/buttons/search.png" alt="Search"></a><a class="footer-information" href="information.html"><img src="assets/themed/christmas/buttons/information.png" alt="Information"></a></footer>';
+  shell.querySelector('.footer-statistics').insertAdjacentHTML('afterend', '<a class="footer-picks" href="todays-picks.html" aria-label="Today\'s Picks"><img src="assets/themed/christmas/buttons/empty-button-large.png" alt=""><span>Today\'s Picks</span></a>');
   shell.querySelector('.content-inner').appendChild(content);
   document.body.replaceChildren(shell);
 });
