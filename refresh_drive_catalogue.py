@@ -44,6 +44,8 @@ CONTRIBUTORS = {
     "Dramoor": "1hT_wAPI-IBsYqkK7Y7E_ntFqyYX9RXlq",
     "Lassa": "1ApEvnlp74ts0aB6tSaC34VeADR9pttAO",
     "Prapilk": "1o-F_IiKbULZZRAem8n7eXy8UnXpwNUwQ",
+    "Levy": "1p2fL7yOVncGpMY_OSN7X7VKk7iOOvt2d",
+    "Senzaiken": "1Sam6G_m2uzVDmLiOhIWMpAK2txW7t9Cu",
 }
 
 
@@ -150,7 +152,7 @@ def make_static_entries(service):
     return entries
 
 
-def make_paired_static_entries(service, folder_id, category):
+def make_paired_static_entries(service, folder_id, category, contributor="Vrark"):
     """Import ZIP files from a category folder and pair them with *_preview images."""
     files = children(service, folder_id)
     previews = {
@@ -172,7 +174,7 @@ def make_paired_static_entries(service, folder_id, category):
             "id": item["id"],
             "previewId": preview.get("id") if preview else None,
             "category": category,
-            "contributor": "Vrark",
+            "contributor": contributor,
             "mimeType": item["mimeType"],
             "createdTime": item.get("createdTime"),
             "modifiedTime": item.get("modifiedTime"),
@@ -445,6 +447,16 @@ def make_contributor_static_entries(service):
     return entries
 
 
+def make_contributor_sliced_entries(service):
+    """Import sliced-art ZIPs and previews from contributor Sliced art folders."""
+    entries = []
+    for contributor, folder_id in CONTRIBUTORS.items():
+        for item in children(service, folder_id):
+            if item["mimeType"] == "application/vnd.google-apps.folder" and item["name"].strip().lower() == "sliced art":
+                entries.extend(make_paired_static_entries(service, item["id"], "sliced art", contributor))
+    return entries
+
+
 def make_gump_entries(service):
     entries = []
     for folder_id, contributor in ((GUMPS_ID, "Vrark"), (PRAPILK_GUMP_ID, "Prapilk")):
@@ -517,6 +529,7 @@ def main():
         + make_paired_static_entries(service, SPELL_EFFECTS_ID, "spell effects")
         + make_paired_static_entries(service, WALLS_ID, "walls")
         + make_contributor_static_entries(service)
+        + make_contributor_sliced_entries(service)
     )
     gumps = make_gump_entries(service)
     gumps.extend(make_named_gump_entries(service, [(ROOT_ID, "Vrark"), (EQUIPMENT_ID, "Vrark")] + [(folder_id, contributor) for contributor, folder_id in CONTRIBUTORS.items()]))
@@ -529,10 +542,10 @@ def main():
     external = make_external_entries(service)
     program_updates = make_program_updates(fiddler_releases, rigtransfer_releases, prapilk_releases)
     write_js("drive-catalogue.js", "VRARK_DRIVE_CATALOGUE", base, "Generated from the current Vrark Art root Drive folder.")
-    write_js("drive-contributors.js", "VRARK_CONTRIBUTOR_CATALOGUE", extras, "Generated from the Dramoor, Lassa and Prapilk Drive folders.")
+    write_js("drive-contributors.js", "VRARK_CONTRIBUTOR_CATALOGUE", extras, "Generated from the Dramoor, Lassa, Prapilk, Levy and Senzaiken Drive folders.")
     write_js("drive-dates.js", "VRARK_DRIVE_DATES", dates, "Drive timestamps for chronological catalogue ordering.")
-    write_js("static-catalogue.js", "VRARK_STATIC_CATALOGUE", static, "Generated from the static-art and sliced-art Drive folders.")
-    write_js("gump-catalogue.js", "VRARK_GUMP_CATALOGUE", gumps, "Generated from the root Gumps folder and Prapilk's Gump art folder.")
+    write_js("static-catalogue.js", "VRARK_STATIC_CATALOGUE", static, "Generated from site and contributor static-art and sliced-art folders.")
+    write_js("gump-catalogue.js", "VRARK_GUMP_CATALOGUE", gumps, "Generated from the root Gumps folder and contributor Gump art files.")
     write_js("tool-catalogue.js", "VRARK_TOOL_CATALOGUE", tools, "Generated from the Tools and addons Drive folder.")
     write_js("site-catalogue.js", "VRARK_SITE_CATALOGUE", external, "Generated from configured external site update checks.")
     write_js("program-updates.js", "VRARK_PROGRAM_UPDATES", program_updates, "Generated from community GitHub releases and the Studio README changelogs.")
