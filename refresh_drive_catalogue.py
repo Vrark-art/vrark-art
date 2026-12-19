@@ -79,6 +79,14 @@ def stem(name):
     return re.sub(r"(?:[_ -]+)(?:Preview|Miniature)$", "", Path(name).stem, flags=re.I).strip()
 
 
+def latest_drive_time(item):
+    """Use the later of Drive creation and modification times for recent sorting."""
+    values = [value for value in (item.get("createdTime"), item.get("modifiedTime")) if value]
+    if not values:
+        return None
+    return max(values, key=lambda value: datetime.fromisoformat(value.replace("Z", "+00:00")))
+
+
 def make_entries(service, parent_id, contributor=None):
     files = children(service, parent_id)
     vds = [f for f in files if f["name"].lower().endswith(".vd")]
@@ -90,7 +98,7 @@ def make_entries(service, parent_id, contributor=None):
     for vd in vds:
         name = Path(vd["name"]).stem
         entries.append({"name": name, "vdId": vd["id"], "previewId": previews.get(name, {}).get("id"), "miniatureId": miniatures.get(name, {}).get("id"), **({"contributor": contributor} if contributor else {})})
-        dates[vd["id"]] = vd.get("modifiedTime") or vd.get("createdTime")
+        dates[vd["id"]] = latest_drive_time(vd)
     return entries, dates
 
 
@@ -109,7 +117,7 @@ def make_wow_entries(service):
     for vd in (f for f in vds if f["name"].lower().endswith(".vd")):
         name = Path(vd["name"]).stem
         entries.append({"name": name, "vdId": vd["id"], "previewId": previews.get(name, {}).get("id"), "miniatureId": miniatures.get(name, {}).get("id"), "contributor": "Vrark"})
-        dates[vd["id"]] = vd.get("modifiedTime") or vd.get("createdTime")
+        dates[vd["id"]] = latest_drive_time(vd)
     return entries, dates
 
 
@@ -124,7 +132,7 @@ def make_equipment_entries(service):
         preview = next((f for f in files if f["mimeType"].startswith("image/") and Path(f["name"]).stem == name and Path(f["name"]).suffix.lower() == ".gif"), previews.get(name))
         miniature = next((f for f in files if f["mimeType"].startswith("image/") and Path(f["name"]).stem == name and Path(f["name"]).suffix.lower() in {".png", ".bmp"}), miniatures.get(name))
         entries.append({"name": name, "vdId": vd["id"], "previewId": preview.get("id") if preview else None, "miniatureId": miniature.get("id") if miniature else None, "contributor": "Vrark"})
-        dates[vd["id"]] = vd.get("modifiedTime") or vd.get("createdTime")
+        dates[vd["id"]] = latest_drive_time(vd)
     return entries, dates
 
 
