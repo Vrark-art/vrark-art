@@ -31,6 +31,10 @@
     <p class="statistics-line"><strong>Most downloaded wall sets:</strong> <span id="top-walls">…</span></p>
     <p class="statistics-line"><strong>Most downloaded gump art:</strong> <span id="top-gump">…</span></p>
     <p class="statistics-line"><strong>Most downloaded tool:</strong> <span id="top-tool">…</span></p>
+    <p class="statistics-line"><strong>Most downloaded sound effect:</strong> <span id="top-sound-effect">…</span></p>
+    <p class="statistics-line"><strong>Most downloaded music file:</strong> <span id="top-music">…</span></p>
+    <p class="statistics-line"><strong>Most downloaded creature soundset:</strong> <span id="top-creature-soundset">…</span></p>
+    <p class="statistics-line"><strong>Most downloaded map:</strong> <span id="top-map">…</span></p>
   </div>
   <p class="statistics-line"><strong>Total downloads:</strong> <span id="downloads">…</span></p>
   <h2 class="statistics-heading">Most downloaded items:</h2>
@@ -43,6 +47,9 @@
 <script src="gump-catalogue.js"></script>
 <script src="tool-catalogue.js"></script>
 <script src="tool-metadata.js"></script>
+<script src="sound-catalogue.js"></script>
+<script src="maps-catalogue.js"></script>
+<script src="misc-catalogue.js"></script>
 <script>
 document.addEventListener('DOMContentLoaded', async function () {
   const animations = [
@@ -53,6 +60,10 @@ document.addEventListener('DOMContentLoaded', async function () {
   const gumps = window.VRARK_GUMP_CATALOGUE || [];
   const toolMetadata = window.VRARK_TOOL_METADATA || [];
   const toolCatalogue = window.VRARK_TOOL_CATALOGUE || [];
+  const sounds = window.VRARK_SOUND_CATALOGUE || [];
+  const maps = window.VRARK_MAP_CATALOGUE || [];
+  const misc = window.VRARK_MISC_CATALOGUE || [];
+  const resources = [...sounds, ...maps, ...misc];
   const toolItems = toolMetadata.map(tool => {
     const catalogueItem = toolCatalogue.find(item => item.id === tool.id || String(item.name || '').toLowerCase() === String(tool.name || '').toLowerCase());
     const slug = tool.slug || String(tool.name || '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
@@ -63,6 +74,10 @@ document.addEventListener('DOMContentLoaded', async function () {
   all.forEach(item => {
     if (item.vdId) byId.set(item.vdId, item);
     if (item.id) byId.set(item.id, item);
+  });
+  resources.forEach(item => {
+    const id = item.downloadId || item.id;
+    if (id) byId.set(id, item);
   });
   const gumpIds = new Set(gumps.map(item => item.id));
   const esc = value => String(value ?? '').replace(/[&<>"']/g, character => ({
@@ -80,11 +95,12 @@ document.addEventListener('DOMContentLoaded', async function () {
   const detailedItems = [
     ...gumps,
     ...statics.filter(item => ['sliced art', 'animated statics', 'spell effects', 'walls'].includes(String(item.category || '').trim().toLowerCase())),
-    ...animations.filter(item => slotOf(item) === 'p')
+    ...animations.filter(item => slotOf(item) === 'p'),
+    ...resources
   ];
 
   async function getDetailedCounts() {
-    const ids = [...new Set([...detailedItems.map(item => item.vdId || item.id), ...toolItems.map(item => item.countId)].filter(Boolean))];
+    const ids = [...new Set([...detailedItems.map(item => item.vdId || item.id || item.downloadId), ...toolItems.map(item => item.countId)].filter(Boolean))];
     const counts = {};
     const batches = [];
     for (let index = 0; index < ids.length; index += 40) batches.push(ids.slice(index, index + 40));
@@ -118,9 +134,9 @@ document.addEventListener('DOMContentLoaded', async function () {
     const cards = (top || []).map(result => {
       const item = byId.get(result.id);
       if (!item) return '';
-      const id = item.vdId || item.id;
-      const label = item.vdId ? '.vd' : (gumpIds.has(id) ? 'gump' : 'file');
-      return '<section class="notice-card"><h3 class="animation-title">' + esc(item.name) + '</h3><div class="animation-credit">By ' + esc(item.contributor || 'Vrark') + '</div><div class="static-frame">' + (item.vdId ? window.vrarkAnimationPreviewImage(item) : '<img src="' + preview(item.previewId) + '" alt="' + esc(item.name) + '">') + '</div><p class="download-links"><a download href="' + direct(id) + '">Download ' + label + '</a><span class="download-count">Total downloads: ' + (result.downloads || 0) + '</span></p></section>';
+      const id = item.vdId || item.id || item.downloadId;
+      const label = item.vdId ? '.vd' : (gumpIds.has(id) ? 'gump' : (item.kind === 'set' ? '.zip' : 'file'));
+      return '<section class="notice-card"><h3 class="animation-title">' + esc(item.name) + '</h3>' + (item.contributor ? '<div class="animation-credit">By ' + esc(item.contributor) + '</div>' : '') + '<div class="static-frame">' + (item.vdId ? window.vrarkAnimationPreviewImage(item) : '<img src="' + preview(item.previewId) + '" alt="' + esc(item.name) + '">') + '</div><p class="download-links"><a download href="' + direct(id) + '">Download ' + label + '</a><span class="download-count">Total downloads: ' + (result.downloads || 0) + '</span></p></section>';
     }).join('');
     document.querySelector('#top-downloads').innerHTML = cards || '<p>No matching catalogue entries found.</p>';
 
@@ -140,6 +156,14 @@ document.addEventListener('DOMContentLoaded', async function () {
         consider(key, item, downloads);
       });
       toolItems.forEach(item => consider('tool', item, Number(counts[item.countId] || 0)));
+      sounds.forEach(item => {
+        const id = item.downloadId || item.id;
+        const category = String(item.category || '').trim().toLowerCase();
+        if (category === 'effects') consider('sound-effect', item, Number(counts[id] || 0));
+        if (category === 'music') consider('music', item, Number(counts[id] || 0));
+        if (category === 'creatures' && item.kind === 'set') consider('creature-soundset', item, Number(counts[id] || 0));
+      });
+      maps.forEach(item => consider('map', item, Number(counts[item.downloadId || item.id] || 0)));
       const winnerText = key => winners[key] ? winners[key].name + ' (' + winners[key].downloads + ')' : 'None yet';
       document.querySelector('#top-animation-h').textContent = winnerText('h');
       document.querySelector('#top-animation-l').textContent = winnerText('l');
@@ -151,6 +175,10 @@ document.addEventListener('DOMContentLoaded', async function () {
       document.querySelector('#top-walls').textContent = winnerText('walls');
       document.querySelector('#top-gump').textContent = winnerText('gump');
       document.querySelector('#top-tool').textContent = winnerText('tool');
+      document.querySelector('#top-sound-effect').textContent = winnerText('sound-effect');
+      document.querySelector('#top-music').textContent = winnerText('music');
+      document.querySelector('#top-creature-soundset').textContent = winnerText('creature-soundset');
+      document.querySelector('#top-map').textContent = winnerText('map');
     }).catch(() => {});
   } catch (_) {
     document.querySelector('#top-downloads').innerHTML = '<p>Statistics are temporarily unavailable.</p>';

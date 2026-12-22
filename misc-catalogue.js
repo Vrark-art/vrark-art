@@ -1,2 +1,3 @@
 /* Generated from the Misc Drive folder. */
+if(!document.querySelector('link[data-vrark-favicon]')){const siteFavicon=document.createElement('link');siteFavicon.rel='icon';siteFavicon.type='image/png';siteFavicon.dataset.vrarkFavicon='';siteFavicon.href='assets/legacy/sigil.png';document.head.appendChild(siteFavicon);}
 window.VRARK_MISC_CATALOGUE=[{"name":"names.xml","downloadId":"1X8RQJvZGsZ03m1mIFHcKzFYhPLMkg5EH","description":"An expanded ServUO name list. It adds 27 creature and faction name categories, including trolls, ogres, goblins, yeti, wendigo, barbarians, bugbears, hobgoblins and gnolls, and substantially expands existing male, female and creature lists."}];
