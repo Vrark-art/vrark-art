@@ -21,7 +21,7 @@ h1 { margin: 0; font-size: clamp(1.2rem, 2.5vw, 1.9rem); line-height: 1.1; }
 .menu-links { position: absolute; inset: 0; }
 .menu-links a { position: absolute; left: 46px; width: 138px; height: 31px; display: block; }
 .menu-links img { display: block; width: 138px; height: 31px; }
-.button-home { top: 14px; }.button-animations { top: 58px; }.button-h-slot { top: 102px; }.button-l-slot { top: 146px; }.button-p-slot { top: 190px; }.button-static { top: 234px; }.button-gump { top: 278px; }.button-tools { top: 322px; }.button-tutorials { top: 366px; }.button-links { top: 410px; }
+.button-home { top: 14px; }.button-animations { top: 58px; }.button-static { top: 102px; }.button-gump { top: 146px; }.button-maps { top: 190px; }.button-sounds { top: 234px; }.button-misc { top: 278px; }.button-tools { top: 322px; }.button-tutorials { top: 366px; }.button-links { top: 410px; }
 .site-visit-count { position: absolute; top: 558px; left: 46px; width: 138px; height: 37px; padding: 21px 4px 0; background-image: url("assets/themed/christmas/buttons/Page-visits.png"); background-position: center; background-repeat: no-repeat; background-size: 138px 37px; color: #fff; font: .62rem/1 'B43N', Georgia, serif; text-align: center; text-shadow: 1px 1px #120b08; white-space: pre-line; z-index: 2; }
 .content-panel { flex: 1; min-width: 0; min-height: 0; overflow-y: auto; background: var(--panel) url("assets/backgrounds/julel.jpg") repeat; }
 .content-inner { box-sizing: border-box; width: 100%; max-width: 1350px; margin: 0 auto; padding: 24px clamp(28px, 4vw, 78px) clamp(28px, 4vw, 78px); background: linear-gradient(90deg, rgba(21,15,12,.88), rgba(31,20,14,.78)); min-height: 600px; }
@@ -54,6 +54,14 @@ h2 { margin: 0 0 18px; font-size: clamp(1.1rem, 2.2vw, 1.8rem); }
 .category-group h2 { margin: 0; font-size: 1.05rem; }
 .category-sublist { margin: 10px 0 0; padding-left: 20px; }
 .category-sublist li { margin: 3px 0; }
+.animation-slot-nav { display: flex; flex-wrap: wrap; gap: 10px; margin: 12px 0 18px; }
+.animation-slot-nav a, .animation-slot-nav img { display: block; width: 138px; height: 31px; }
+.sound-card .animation-title { margin-bottom: 12px; }
+.sound-player { min-height: 54px; display: flex; align-items: center; justify-content: center; border: 1px solid #60472f; background: rgba(8, 6, 5, .42); }
+.sound-play { min-width: 126px; padding: 8px 14px; border: 1px solid #a67b43; background: #3b2518; color: #f1d49a; font: inherit; cursor: pointer; }
+.sound-play:hover, .sound-play:focus-visible { background: #60401f; color: #fff0c8; }
+.sound-play:disabled { opacity: .55; cursor: not-allowed; }
+.sound-player audio { display: none; }
 .download-count { display: block; margin-top: 3px; color: #806044; font-size: .7rem; line-height: 1.2; }
 .download-count + br { display: none; }
 .animation-frame img, .static-frame img { cursor: zoom-in; }
@@ -142,11 +150,11 @@ footer::after { content: ""; position: absolute; right: 0; bottom: 0; width: min
   .menu-links a,
   .button-home,
   .button-animations,
-  .button-h-slot,
-  .button-l-slot,
-  .button-p-slot,
   .button-static,
   .button-gump,
+  .button-maps,
+  .button-sounds,
+  .button-misc,
   .button-tools,
   .button-tutorials,
   .button-links {

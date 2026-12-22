@@ -10,6 +10,7 @@ from __future__ import annotations
 import json
 import re
 import urllib.error
+import urllib.parse
 import urllib.request
 from datetime import datetime
 from email.utils import parsedate_to_datetime
@@ -32,6 +33,9 @@ SLICED_ART_ID = "1GgBNBylziHEEIu29JEjV4lgiCUEaZzrR"
 ANIMATED_STATICS_ID = "147CNeWolbxxNbhaZWlc2ehc9MeHZoV6U"
 SPELL_EFFECTS_ID = "1otxIR-lr0h118pmL_YANSkyg7RwAMwhn"
 WALLS_ID = "1Jk9bfh6Q_Y6zNXFC7a0mozIJXRHkq4eO"
+SOUNDS_ROOT_ID = "1u99X4Q8Jmlb6oTuaJhmqfU9opdM7UTUa"
+MAPS_ID = "1FAW2USSAHRIQiBQ3pjIy4m2CPgVHXxRR"
+MISC_ID = "1J4jzkZPFi40-zB2aHXOmSMWn2jHfquyt"
 TOOLS_ID = "1Wi9sdRWDykyNSpauoq_yf8dCtqEcI5ZH"
 GUMPS_ID = "1S1N2u18SzLNG4mVgDjsquFVL7x5u95np"
 PRAPILK_GUMP_ID = "10l39L46tqVuKpjjHamg6SACH1Xa0u5EI"
@@ -493,6 +497,199 @@ def make_named_gump_entries(service, sources):
     return entries
 
 
+def make_sound_entries(service):
+    """Collect standalone sound files and ZIP sets with adjacent preview audio."""
+    def audio_file(item):
+        return item.get("mimeType", "").startswith("audio/") or Path(item["name"]).suffix.lower() in {".wav", ".mp3", ".ogg", ".m4a", ".flac"}
+
+    def sound_stem(name):
+        value = Path(name).stem
+        value = re.sub(r"(?:[_ -]+)preview$", "", value, flags=re.I)
+        return re.sub(r"[^a-z0-9]", "", value.casefold())
+
+    entries = []
+    for category in children(service, SOUNDS_ROOT_ID):
+        if category["mimeType"] != "application/vnd.google-apps.folder":
+            continue
+        files = children(service, category["id"])
+        previews = {sound_stem(item["name"]): item for item in files if audio_file(item)}
+        used_previews = set()
+        for archive in (item for item in files if Path(item["name"]).suffix.lower() == ".zip"):
+            key = sound_stem(archive["name"])
+            preview = previews.get(key)
+            if not preview and key.startswith("demonic"):
+                preview = previews.get(key[len("demonic"):])
+            entries.append({
+                "name": Path(archive["name"]).stem.replace("_", " "),
+                "category": category["name"],
+                "kind": "set",
+                "downloadId": archive["id"],
+                "previewId": preview["id"] if preview else None,
+                "previewName": preview["name"] if preview else None,
+                "previewPath": f"assets/sounds/{preview['id']}{Path(preview['name']).suffix.lower()}" if preview else None,
+            })
+            if preview:
+                used_previews.add(preview["id"])
+        for item in files:
+            if not audio_file(item) or item["id"] in used_previews:
+                continue
+            entries.append({
+                "name": Path(item["name"]).stem,
+                "category": category["name"],
+                "kind": "single",
+                "audioId": item["id"],
+                "downloadId": item["id"],
+                "audioPath": f"assets/sounds/{item['id']}{Path(item['name']).suffix.lower()}",
+            })
+    return sorted(entries, key=lambda item: (item["category"].casefold(), item["name"].casefold()))
+
+
+def make_map_entries(service):
+    files = children(service, MAPS_ID)
+    by_name = {item["name"].casefold(): item for item in files}
+    package = by_name.get("ilshenar_flat.zip")
+    preview = by_name.get("ilshenar_flat_preview.png")
+    readme = by_name.get("ilshenar_flat_readme.txt")
+    if not package:
+        return []
+    return [{
+        "name": "Flattened Ilshenar map",
+        "downloadId": package["id"],
+        "previewId": preview["id"] if preview else None,
+        "readmeId": readme["id"] if readme else None,
+        "description": "A flattened version of the original 2,304 × 1,600 Ilshenar map, with outdoor grass and forest ground levelled for house placement. The package includes matching client map files and optional ServUO decoration, region, teleporter and spawn updates. Read the included instructions and back up existing files before installing."
+    }]
+
+
+def make_misc_entries(service):
+    descriptions = {
+        "names.xml": "An expanded ServUO name list. It adds 27 creature and faction name categories, including trolls, ogres, goblins, yeti, wendigo, barbarians, bugbears, hobgoblins and gnolls, and substantially expands existing male, female and creature lists."
+    }
+    entries = []
+    for item in children(service, MISC_ID):
+        if item["mimeType"] == "application/vnd.google-apps.folder":
+            continue
+        description = descriptions.get(item["name"].casefold())
+        if not description:
+            continue
+        entries.append({"name": item["name"], "downloadId": item["id"], "description": description})
+    return entries
+
+
+DROPBOX_TOKEN_FILE = ROOT / "dropbox_token.json"
+DROPBOX_SOUNDS_PATH = "/Sounds"
+SOUND_AUDIO_EXTENSIONS = {".wav", ".mp3", ".ogg", ".m4a", ".flac"}
+
+
+def dropbox_post_json(endpoint, payload, token=None):
+    headers = {"Content-Type": "application/json"}
+    if token:
+        headers["Authorization"] = f"Bearer {token}"
+    request = urllib.request.Request(
+        f"https://api.dropboxapi.com/2/{endpoint}",
+        data=json.dumps(payload).encode("utf-8"), headers=headers, method="POST",
+    )
+    try:
+        with urllib.request.urlopen(request, timeout=60) as response:
+            return json.loads(response.read().decode("utf-8"))
+    except urllib.error.HTTPError as error:
+        detail = error.read().decode("utf-8", errors="replace")
+        raise RuntimeError(f"Dropbox API {endpoint} returned HTTP {error.code}: {detail}") from error
+
+
+def dropbox_access_token():
+    if not DROPBOX_TOKEN_FILE.exists():
+        raise RuntimeError("Dropbox is not connected. Run connect_dropbox.py once before refreshing the catalogue.")
+    credentials = json.loads(DROPBOX_TOKEN_FILE.read_text(encoding="utf-8"))
+    form = urllib.parse.urlencode({
+        "grant_type": "refresh_token",
+        "refresh_token": credentials["refresh_token"],
+        "client_id": credentials["app_key"],
+    }).encode("ascii")
+    request = urllib.request.Request(
+        "https://api.dropboxapi.com/oauth2/token", data=form,
+        headers={"Content-Type": "application/x-www-form-urlencoded"}, method="POST",
+    )
+    try:
+        with urllib.request.urlopen(request, timeout=30) as response:
+            return json.loads(response.read().decode("utf-8"))["access_token"]
+    except urllib.error.HTTPError as error:
+        detail = error.read().decode("utf-8", errors="replace")
+        raise RuntimeError(f"Dropbox token refresh returned HTTP {error.code}: {detail}") from error
+
+
+def dropbox_list_folder(token, path):
+    result = dropbox_post_json("files/list_folder", {"path": path, "recursive": False, "limit": 2000}, token)
+    entries = result.get("entries", [])
+    while result.get("has_more"):
+        result = dropbox_post_json("files/list_folder/continue", {"cursor": result["cursor"]}, token)
+        entries.extend(result.get("entries", []))
+    return entries
+
+
+def sound_key(name):
+    stem_name = Path(name).stem
+    stem_name = re.sub(r"(?:[_ -]+)preview$", "", stem_name, flags=re.I)
+    return re.sub(r"[^a-z0-9]", "", stem_name.casefold())
+
+
+def dropbox_playback_url(token, path, cache):
+    if path not in cache:
+        try:
+            result = dropbox_post_json("sharing/create_shared_link_with_settings", {
+                "path": path, "settings": {"requested_visibility": "public"},
+            }, token)
+        except RuntimeError as error:
+            if "shared_link_already_exists" not in str(error):
+                raise RuntimeError(f"Could not create a public playback link for {path}: {error}") from error
+            result = dropbox_post_json("sharing/list_shared_links", {"path": path, "direct_only": True}, token)
+            if not result.get("links"):
+                raise RuntimeError(f"Dropbox reported an existing link but returned none for {path}") from error
+            result = result["links"][0]
+        cache[path] = result["url"]
+        if len(cache) % 10 == 0:
+            print(f"Created or found {len(cache)} Dropbox playback links...", flush=True)
+    parsed = urllib.parse.urlsplit(cache[path])
+    query = urllib.parse.parse_qs(parsed.query)
+    query.pop("dl", None)
+    query["raw"] = ["1"]
+    return urllib.parse.urlunsplit((parsed.scheme, parsed.netloc, parsed.path, urllib.parse.urlencode(query, doseq=True), parsed.fragment))
+
+
+def add_dropbox_playback_links(entries):
+    token = dropbox_access_token()
+    print(f"Reading Dropbox playback files under {DROPBOX_SOUNDS_PATH}...", flush=True)
+    categories = [item for item in dropbox_list_folder(token, DROPBOX_SOUNDS_PATH) if item[".tag"] == "folder"]
+    audio_urls = {}
+    links = {}
+    for index, category in enumerate(sorted(categories, key=lambda x: x["name"].casefold()), 1):
+        files = dropbox_list_folder(token, category["path_lower"])
+        audio_files = [item for item in files if item[".tag"] == "file" and Path(item["name"]).suffix.casefold() in SOUND_AUDIO_EXTENSIONS]
+        print(f"[{index}/{len(categories)}] {category['name']}: {len(audio_files)} audio files", flush=True)
+        for item in audio_files:
+            audio_urls[(category["name"].casefold(), sound_key(item["name"]))] = dropbox_playback_url(token, item["path_lower"], links)
+
+    matched = 0
+    missing = []
+    for item in entries:
+        item.pop("audioPath", None)
+        item.pop("previewPath", None)
+        source_name = item.get("previewName") if item["kind"] == "set" else item["name"]
+        playback = audio_urls.get((item["category"].casefold(), sound_key(source_name or item["name"])))
+        if not playback:
+            playback = audio_urls.get((item["category"].casefold(), sound_key(item["name"])))
+        if playback:
+            item["audioUrl"] = playback
+            matched += 1
+        else:
+            item.pop("audioUrl", None)
+            missing.append(f"{item['category']}/{item['name']}")
+    print(f"Matched {matched} Dropbox playback files to {len(entries)} Google Drive downloads.", flush=True)
+    if missing:
+        print("No Dropbox playback filename match for: " + ", ".join(missing[:20]), flush=True)
+    return matched
+
+
 def write_js(filename, variable, value, header):
     (ROOT / filename).write_text(f"/* {header} */\nif(!document.querySelector('link[data-vrark-favicon]')){{const siteFavicon=document.createElement('link');siteFavicon.rel='icon';siteFavicon.type='image/png';siteFavicon.dataset.vrarkFavicon='';siteFavicon.href='assets/legacy/sigil.png';document.head.appendChild(siteFavicon);}}\nwindow.{variable}={json.dumps(value, ensure_ascii=False, separators=(',', ':'))};\n", encoding="utf-8")
 
@@ -541,6 +738,10 @@ def main():
     )
     gumps = make_gump_entries(service)
     gumps.extend(make_named_gump_entries(service, [(ROOT_ID, "Vrark"), (EQUIPMENT_ID, "Vrark")] + [(folder_id, contributor) for contributor, folder_id in CONTRIBUTORS.items()]))
+    sounds = make_sound_entries(service)
+    sound_playbacks = add_dropbox_playback_links(sounds)
+    maps = make_map_entries(service)
+    misc = make_misc_entries(service)
     fiddler_release = fetch_github_latest_release()
     fiddler_releases = fetch_github_releases()
     rigtransfer_releases = fetch_github_releases("PerseidesAI", "rigtransfer-studio")
@@ -554,11 +755,14 @@ def main():
     write_js("drive-dates.js", "VRARK_DRIVE_DATES", dates, "Drive timestamps for chronological catalogue ordering.")
     write_js("static-catalogue.js", "VRARK_STATIC_CATALOGUE", static, "Generated from site and contributor static-art and sliced-art folders.")
     write_js("gump-catalogue.js", "VRARK_GUMP_CATALOGUE", gumps, "Generated from the root Gumps folder and contributor Gump art files.")
+    write_js("sound-catalogue.js", "VRARK_SOUND_CATALOGUE", sounds, "Generated from Google Drive downloads with Dropbox playback links.")
+    write_js("maps-catalogue.js", "VRARK_MAP_CATALOGUE", maps, "Generated from the Maps Drive folder.")
+    write_js("misc-catalogue.js", "VRARK_MISC_CATALOGUE", misc, "Generated from the Misc Drive folder.")
     write_js("tool-catalogue.js", "VRARK_TOOL_CATALOGUE", tools, "Generated from the Tools and addons Drive folder.")
     write_js("site-catalogue.js", "VRARK_SITE_CATALOGUE", external, "Generated from configured external site update checks.")
     write_js("program-updates.js", "VRARK_PROGRAM_UPDATES", program_updates, "Generated from community GitHub releases and the Studio README changelogs.")
     current = ({"id": x["vdId"], "name": x["name"], "kind": "Animation"} for x in base + extras)
-    current = list(current) + [{"id": x["id"], "name": x["name"], "kind": "Static art"} for x in static] + [{"id": x["id"], "name": x["name"], "kind": "Gump art"} for x in gumps] + [{"id": x.get("snapshotId") or x.get("id") or x.get("url"), "name": x["name"], "kind": x.get("kind", "Tool")} for x in tools + external]
+    current = list(current) + [{"id": x["id"], "name": x["name"], "kind": "Static art"} for x in static] + [{"id": x["id"], "name": x["name"], "kind": "Gump art"} for x in gumps] + [{"id": x.get("snapshotId") or x.get("id") or x.get("url"), "name": x["name"], "kind": x.get("kind", "Tool")} for x in tools + external] + [{"id": x["downloadId"], "name": x["name"], "kind": "Sound"} for x in sounds] + [{"id": x["downloadId"], "name": x["name"], "kind": "Map"} for x in maps] + [{"id": x["downloadId"], "name": x["name"], "kind": "Misc"} for x in misc]
     previous = json.loads(SNAPSHOT.read_text(encoding="utf-8")) if SNAPSHOT.exists() else []
     previous_ids = {x["id"] for x in previous}
     added = [x for x in current if x["id"] not in previous_ids]
@@ -570,7 +774,7 @@ def main():
         print(f"Discord notification failed: HTTP {error.code} {error.reason}. Discord response: {detail}")
     except Exception as error:
         print(f"Discord notification failed: {error}")
-    print(f"Updated {len(base) + len(extras)} animations ({len(base)} Vrark, {len(extras)} contributor uploads), {len(static)} static-art files, {len(gumps)} gumps and {len(tools)} tools.")
+    print(f"Updated {len(base) + len(extras)} animations ({len(base)} Vrark, {len(extras)} contributor uploads), {len(static)} static-art files, {len(gumps)} gumps, {len(tools)} tools and {len(sounds)} sounds ({sound_playbacks} Dropbox playback links).")
 
 
 if __name__ == "__main__":

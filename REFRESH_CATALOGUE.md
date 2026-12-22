@@ -6,9 +6,9 @@
 
    `py -m pip install google-api-python-client google-auth-httplib2 google-auth-oauthlib`
 
-4. Double-click `refresh_drive_catalogue.bat`.
+4. Double-click `refresh_drive_catalogue.bat`. This single run refreshes the Drive-backed catalogues and the sound catalogue, adding Dropbox playback links to the sound entries.
 
-The script rebuilds these files in this repository folder: `drive-catalogue.js`, `drive-contributors.js`, `drive-dates.js`, `static-catalogue.js`, `gump-catalogue.js`, `tool-catalogue.js`, `site-catalogue.js`, and `program-updates.js`. Run this copy of the refresher, then review the generated files in GitHub Desktop and push them to publish the latest catalogue.
+The script rebuilds these files in this repository folder: `drive-catalogue.js`, `drive-contributors.js`, `drive-dates.js`, `static-catalogue.js`, `gump-catalogue.js`, `sound-catalogue.js`, `maps-catalogue.js`, `misc-catalogue.js`, `tool-catalogue.js`, `site-catalogue.js`, and `program-updates.js`. Run this copy of the refresher, then review the generated files in GitHub Desktop and push them to publish the latest catalogue.
 
 Optional local files:
 
@@ -16,3 +16,7 @@ Optional local files:
 - `discord_webhook.txt` enables Discord notifications. Do not commit it.
 
 These local files are excluded by `.gitignore`. Deleted Drive files disappear from the page, newly uploaded files are added on the next refresh, and the `Sliced art` branch is intentionally excluded.
+
+## Sound catalogue sources
+
+The main refresher reads downloadable sounds from the Google Drive `Sounds` folder and playback files from the Dropbox app folder `Sounds/`. Effects and Music are standalone audio files; Creatures ZIP sets remain in Drive with matching preview WAVs in Dropbox, such as `Badger.zip` and `Badger_preview.wav`. Drive IDs remain on download links so the existing site counter can count them. The optional `refresh_sound_catalogue.py` updates only this catalogue. Do not add `dropbox_token.json` or `assets/sounds/` to Git.

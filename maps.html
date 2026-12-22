@@ -1,0 +1,10 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Maps — Vrark Art</title><link rel="stylesheet" href="styles.css?v=10"><script src="maps-catalogue.js"></script><script src="download-counter.js?v=10"></script></head><body>
+<main class="simple-page"><p class="section-kicker">Catalogue</p><h1>Maps</h1><p>Maps and related files for Ultima Online.</p><div class="notice-grid" id="maps-grid"></div></main>
+<script>
+const esc=value=>String(value??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const direct=id=>id?'https://drive.google.com/uc?export=download&id='+encodeURIComponent(id):'#';
+const view=id=>id?'https://drive.google.com/file/d/'+encodeURIComponent(id)+'/view':'#';
+const preview=id=>id?'https://drive.google.com/thumbnail?id='+encodeURIComponent(id)+'&sz=w1000':'assets/fallbacks/no-preview-available.png';
+document.querySelector('#maps-grid').innerHTML=(window.VRARK_MAP_CATALOGUE||[]).map(item=>'<section class="notice-card resource-card"><h3 class="animation-title">'+esc(item.name)+'</h3><div class="static-frame"><img src="'+preview(item.previewId)+'" alt="Preview of '+esc(item.name)+'"></div><p>'+esc(item.description)+'</p><p class="download-links"><a download href="'+direct(item.downloadId)+'">Download map package (.zip)</a>'+(item.readmeId?'<br><a href="'+view(item.readmeId)+'" target="_blank" rel="noopener noreferrer">Read installation notes</a>':'')+'</p></section>').join('')||'<p>No maps have been added yet.</p>';
+</script><script src="subpage-nav.js"></script></body></html>

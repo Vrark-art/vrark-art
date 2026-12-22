@@ -1,32 +1,102 @@
 <!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Vrark Art — UO Animations</title><link rel="stylesheet" href="styles.css?v=8"><script src="download-counter.js?v=10"></script><script src="preview-modal.js"></script></head>
-<body><div class="site-shell"><header class="top-banner"><img class="animated-gears" src="assets/themed/christmas/legacy/gears.gif" alt="Animated gears"><img class="top-title" src="assets/themed/christmas/legacy/top-title-v2.png?v=1" alt="Vrark art"></header>
-<div class="site-body"><aside class="legacy-nav" aria-label="Creature navigation"><img src="assets/legacy/side-new.png" alt="Stone, chain and wood side panel"><nav class="menu-links"><a class="button-home" href="index.html"><img src="assets/themed/christmas/buttons/home.png" alt="Home"></a><a class="button-animations" href="animations.html"><img src="assets/themed/christmas/buttons/animations.png" alt="Animations"></a><a class="button-h-slot" href="animations.html?slot=H"><img src="assets/themed/christmas/buttons/h-slot.png" alt="H slot"></a><a class="button-l-slot" href="animations.html?slot=L"><img src="assets/themed/christmas/buttons/l-slot.png" alt="L slot"></a><a class="button-p-slot" href="animations.html?slot=P"><img src="assets/themed/christmas/buttons/p-slot.png" alt="P slot"></a><a class="button-static" href="static-art.html"><img src="assets/themed/christmas/buttons/static-art.png" alt="Static art"></a><a class="button-gump" href="gump-art.html"><img src="assets/themed/christmas/buttons/gump-art.png" alt="Gump art"></a><a class="button-tools" href="tools.html"><img src="assets/themed/christmas/buttons/tools.png" alt="Tools"></a><a class="button-tutorials" href="tutorials.html"><img src="assets/themed/christmas/buttons/tutorials.png" alt="Tutorials"></a><a class="button-links" href="links.html"><img src="assets/themed/christmas/buttons/links.png" alt="Links"></a></nav></aside>
-<main class="content-panel"><div class="content-inner"><section class="christmas-message" id="christmas-message" hidden><img src="assets/themed/christmas/christmas-message.png" alt="Vrark wishes everyone a Happy Christmas and thanks the supporters and contributors."><a href="#recent-updates">Skip the Christmas message and see recent updates ↓</a></section><section id="recent-updates"><p class="section-kicker">Welcome</p><h1>Recent updates</h1><p id="recent-status">Loading recent updates…</p><div class="notice-grid" id="recent-uploads"></div></section></div></main></div><footer aria-label="Site footer"><a class="footer-statistics" href="statistics.html"><img src="assets/themed/christmas/buttons/statistics.png" alt="Statistics"></a><a class="footer-search" href="search.html"><img src="assets/themed/christmas/buttons/search.png" alt="Search"></a><a class="footer-information" href="information.html"><img src="assets/themed/christmas/buttons/information.png" alt="Information"></a></footer></div>
-<script defer src="drive-catalogue.js"></script><script defer src="drive-contributors.js"></script><script defer src="animation-preview.js"></script><script defer src="drive-dates.js"></script><script defer src="static-catalogue.js"></script><script defer src="gump-catalogue.js"></script><script defer src="tool-catalogue.js"></script><script defer src="tool-metadata.js"></script><script defer src="site-catalogue.js"></script><script>
-document.addEventListener('DOMContentLoaded', () => {
-const now=new Date();
-if(now>=new Date('2026-12-01T00:00:00Z')&&now<new Date('2027-01-01T00:00:00Z'))document.querySelector('#christmas-message').hidden=false;
-document.querySelector('.footer-statistics').insertAdjacentHTML('afterend', '<a class="footer-picks" href="todays-picks.html"><img src="assets/themed/christmas/buttons/todays-picks.png" alt="Today\'s Picks"></a>');
-const fallback='assets/fallbacks/no-preview-available.png';
-const direct=id=>id?'https://drive.google.com/uc?export=download&id='+encodeURIComponent(id):null;
-const preview=id=>id?(String(id).startsWith('assets/')?id:'https://drive.google.com/thumbnail?id='+encodeURIComponent(id)+'&sz=w400'):fallback;
-const animation=[...(window.VRARK_DRIVE_CATALOGUE||[]),...(window.VRARK_CONTRIBUTOR_CATALOGUE||[])].map(x=>Object.assign({kind:'Animation',contributor:'Vrark',date:window.VRARK_DRIVE_DATES?.[x.vdId]},x));
-const staticArt=(window.VRARK_STATIC_CATALOGUE||[]).map(x=>Object.assign({kind:'Static art',date:x.modifiedTime||x.createdTime},x));
-const gumps=(window.VRARK_GUMP_CATALOGUE||[]).map(x=>Object.assign({kind:'Gump art',date:x.modifiedTime||x.createdTime},x));
-const toolMetadata=window.VRARK_TOOL_METADATA||[];
-const toolMetaById=new Map(toolMetadata.filter(x=>x.id).map(x=>[x.id,x]));
-const toolMetaByName=new Map(toolMetadata.map(x=>[String(x.name||'').toLowerCase(),x]));
-const tools=(window.VRARK_TOOL_CATALOGUE||[]).map(x=>Object.assign({},toolMetaById.get(x.id)||toolMetaByName.get(String(x.name||'').toLowerCase())||{},x,{kind:'Tool',date:x.modifiedTime||x.createdTime}));
-const knownToolNames=new Set(tools.map(x=>String(x.name||'').toLowerCase()));
-toolMetadata.filter(x=>x.external&&x.url&&!knownToolNames.has(String(x.name||'').toLowerCase())).forEach(x=>tools.push(Object.assign({kind:'Tool',date:x.modifiedTime||x.createdTime},x)));
-const sites=(window.VRARK_SITE_CATALOGUE||[]).map(x=>Object.assign({kind:'Site',date:x.modifiedTime||x.createdTime},x));
-const assetName=value=>String(value||'').trim().toLowerCase();
-const findRelated=(list,name)=>{const wanted=assetName(name),stripped=wanted.replace(/_(?:static|gump)$/,'');return (list||[]).find(x=>{const actual=assetName(x.name);return actual===wanted||actual===stripped||actual.replace(/_(?:static|gump)$/,'')===stripped;})||null;};
-const relatedDownloads=item=>{if(item.kind!=='Animation'||!/(?:\s*-\s*|_)P$/i.test(item.name))return '';const base=item.name.replace(/(?:\s*-\s*|_)P$/i,'').trim();const s=findRelated(staticArt,base+'_static'),g=findRelated(gumps,item.name)||findRelated(gumps,base+'_gump');return (s?'<br><a download href="'+direct(s.id)+'">Download static item</a>':'')+(g?'<br><a download href="'+direct(g.id)+'">Download gump</a>':'');};
-const renderToolCard=item=>{const href=item.url||direct(item.id),attrs=(item.external?' target="_blank" rel="noopener noreferrer"':'')+(item.id?' download':'');return '<section class="notice-card tool-card"><h3 class="animation-title">'+item.name+'</h3><div class="animation-credit">Tool</div><div class="static-frame"><img src="'+(item.preview||preview(item.previewId))+'" alt="'+item.name+'"></div><p><a href="#" class="tool-description-link" data-title="'+item.name.replace(/"/g,'&quot;')+'" data-description="'+String(item.description||'').replace(/"/g,'&quot;')+'"'+(item.readme?' data-readme="'+item.readme.replace(/"/g,'&quot;')+'"':'')+'>Description</a></p><p class="download-links">'+(item.changelog?'<a href="program-updates.html?tool='+encodeURIComponent(item.slug)+'">Changelog</a> · ':'')+'<a href="'+href+'"'+attrs+'>Download tool</a></p></section>';};
-const recent=animation.concat(staticArt,gumps,tools,sites).sort((a,b)=>(Date.parse(b.date||0)||0)-(Date.parse(a.date||0)||0)).slice(0,10);
-document.querySelector('#recent-status').textContent=recent.length+' recent updates';
-document.querySelector('#recent-uploads').innerHTML=recent.map(item=>{if(item.kind==='Tool')return renderToolCard(item);const isAnim=item.kind==='Animation',isGump=item.kind==='Gump art',isStatic=item.kind==='Static art',isSite=item.kind==='Site',href=isSite?item.url:direct(isAnim?item.vdId:item.id),downloadAttr=isSite?'':' download ',linkAttrs=(isSite?' target="_blank" rel="noopener noreferrer"':'')+downloadAttr,label=isSite?'Visit site':(isGump?'Download gump':(isStatic?'Download '+item.name:(isAnim?'Download .vd':'file')));return '<section class="notice-card"><h3 class="animation-title">'+item.name+'</h3><div class="animation-credit">'+item.kind+' · By '+(item.contributor||'Vrark')+'</div><div class="static-frame">'+(isAnim?window.vrarkAnimationPreviewImage(item):'<img src="'+preview(item.previewId)+'" alt="'+item.name+'">')+'</div>'+(item.description?'<p>'+item.description+'</p>':'')+'<p class="download-links"><a'+linkAttrs+'href="'+href+'">'+label+'</a>'+(isAnim&&item.miniatureId?'<br><a download href="'+direct(item.miniatureId)+'">Download shrink miniature</a>':'')+(isAnim?relatedDownloads(item):'')+'</p></section>';}).join('');
-});
-</script></body></html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Local navigation layout test — Vrark Art</title>
+  <link rel="stylesheet" href="styles.css">
+  <style>
+    /* Local preview only. Production navigation is untouched. */
+    .menu-links .button-home { top: 14px; }
+    .menu-links .button-animations { top: 58px; }
+    .menu-links .button-static { top: 102px; }
+    .menu-links .button-gump { top: 146px; }
+    .menu-links .button-maps { top: 190px; }
+    .menu-links .button-sounds { top: 234px; }
+    .menu-links .button-misc { top: 278px; }
+    .menu-links .button-tools { top: 322px; }
+    .menu-links .button-tutorials { top: 366px; }
+    .menu-links .button-links { top: 410px; }
+    .legacy-nav::after { top: 460px; }
+    .test-label { margin: 0 0 12px; color: #d7b67a; font-style: italic; }
+    .animation-subnav { display: flex; flex-wrap: wrap; gap: 12px; margin: 12px 0 22px; }
+    .animation-subnav a { display: block; width: 138px; height: 31px; }
+    .animation-subnav img { display: block; width: 138px; height: 31px; }
+    .preview-area { min-height: 360px; padding: 24px; border: 1px solid #7d5b37; background: rgba(15,10,8,.5); }
+    .preview-area h1 { margin-bottom: 12px; }
+    .preview-area p { max-width: 720px; }
+    @media (max-width: 760px) {
+      .menu-links .button-home, .menu-links .button-animations,
+      .menu-links .button-static, .menu-links .button-gump,
+      .menu-links .button-tools, .menu-links .button-tutorials,
+      .menu-links .button-links, .menu-links .button-maps,
+      .menu-links .button-sounds, .menu-links .button-misc { position: static; }
+      .legacy-nav::after { top: auto; }
+    }
+  </style>
+</head>
+<body>
+<div class="site-shell">
+  <header class="top-banner">
+    <img class="animated-gears" src="assets/themed/christmas/legacy/gears.gif" alt="">
+    <img class="top-title" src="assets/themed/christmas/legacy/top-title-v2.png" alt="Vrark Art">
+  </header>
+  <div class="site-body">
+    <aside class="legacy-nav" aria-label="Creature navigation">
+      <img src="assets/legacy/side-new.png" alt="">
+      <nav class="menu-links" aria-label="Main navigation">
+        <a class="button-home" href="index.html"><img src="assets/themed/christmas/buttons/home.png" alt="Home"></a>
+        <a class="button-animations" href="?view=animations"><img src="assets/themed/christmas/buttons/animations.png" alt="Animations"></a>
+        <a class="button-static" href="#static"><img src="assets/themed/christmas/buttons/static-art.png" alt="Static art"></a>
+        <a class="button-gump" href="#gump"><img src="assets/themed/christmas/buttons/gump-art.png" alt="Gump art"></a>
+        <a class="button-maps" href="maps.html"><img src="assets/themed/christmas/buttons/maps.png" alt="Maps"></a>
+        <a class="button-sounds" href="sounds.html"><img src="assets/themed/christmas/buttons/sounds.png" alt="Sounds"></a>
+        <a class="button-misc" href="misc.html"><img src="assets/themed/christmas/buttons/misc.png" alt="Misc"></a>
+        <a class="button-tools" href="#tools"><img src="assets/themed/christmas/buttons/tools.png" alt="Tools"></a>
+        <a class="button-tutorials" href="#tutorials"><img src="assets/themed/christmas/buttons/tutorials.png" alt="Tutorials"></a>
+        <a class="button-links" href="#links"><img src="assets/themed/christmas/buttons/links.png" alt="Links"></a>
+      </nav>
+      <div class="site-visit-count">page visits<br>preview</div>
+    </aside>
+    <main class="content-panel">
+      <div class="content-inner" id="preview-area">
+        <p class="test-label">Local navigation preview · production files unchanged</p>
+      </div>
+    </main>
+  </div>
+  <footer></footer>
+</div>
+<script>
+  const view = new URLSearchParams(location.search).get('view') || 'home';
+  const animationView = view === 'animations';
+  document.querySelector('#preview-area').innerHTML = animationView
+    ? '<main class="content-inner"><p class="test-label">Local navigation preview · production files unchanged</p><p class="section-kicker">Catalogue</p><h1 id="heading">Animations</h1><nav class="animation-subnav" aria-label="Animation slots"><a href="?view=animations&amp;slot=H"><img src="assets/themed/christmas/buttons/h-slot.png" alt="H slot"></a><a href="?view=animations&amp;slot=L"><img src="assets/themed/christmas/buttons/l-slot.png" alt="L slot"></a><a href="?view=animations&amp;slot=P"><img src="assets/themed/christmas/buttons/p-slot.png" alt="P slot"></a></nav><p class="section-links"><a href="animation-categories.html">Categories</a></p><p class="page-subtitle" id="page-subtitle">All animations</p><p id="catalogue-status">Loading catalogue…</p><div class="notice-grid" id="animation-grid"></div></main>'
+    : view === 'home'
+      ? '<main class="content-inner"><p class="test-label">Local navigation preview · production files unchanged</p><h1>Navigation layout test</h1><p>The H, L and P sidebar buttons are moved into the Animations page. Maps, Sounds and Misc follow Gump Art in the sidebar; the sigil and visitor count remain below.</p><p>Open <a href="?view=animations">Animations</a> to see the slot buttons above the animation cards.</p><p>Use your browser width to compare desktop and mobile layouts.</p></main>'
+      : '<main class="content-inner"><p class="test-label">Local navigation preview · production files unchanged</p><h1>' + ({maps: 'Maps', sounds: 'Sounds', misc: 'Misc'}[view] || 'Section') + '</h1><p>This section page is in place, but it does not have a catalogue source connected yet.</p><p>Once its files or Drive folder are identified, its items can be listed here in the same card style as the existing catalogues.</p></main>';
+  if (animationView) {
+    document.querySelector('#preview-area').innerHTML = document.querySelector('#preview-area').innerHTML;
+  }
+</script>
+<script src="download-counter.js"></script>
+<script src="drive-catalogue.js"></script>
+<script src="drive-contributors.js"></script>
+<script src="animation-preview.js"></script>
+<script src="drive-dates.js"></script>
+<script src="category-rules.js"></script>
+<script>
+  if (new URLSearchParams(location.search).get('view') === 'animations') {
+    const params = new URLSearchParams(location.search);
+    const slot = params.get('slot');
+    const catalogue = (window.VRARK_DRIVE_CATALOGUE || []).concat(window.VRARK_CONTRIBUTOR_CATALOGUE || []).map(x => Object.assign({contributor: 'Vrark'}, x)).sort((a, b) => (Date.parse(window.VRARK_DRIVE_DATES?.[b.vdId] || 0) || 0) - (Date.parse(window.VRARK_DRIVE_DATES?.[a.vdId] || 0) || 0));
+    const category = params.get('category');
+    const shown = window.vrarkFilterCategory(slot ? catalogue.filter(x => new RegExp('(?:\\s*-\\s*|_)' + slot + '$', 'i').test(x.name)) : catalogue, 'animation', category);
+    document.querySelector('#heading').textContent = category && window.VRARK_CATEGORY_RULES.animation[category] ? window.VRARK_CATEGORY_RULES.animation[category].label + ' animations' : slot ? slot + '-slot animations' : 'Animations';
+    document.querySelector('#page-subtitle').textContent = category && window.VRARK_CATEGORY_RULES.animation[category] ? 'Filtered category' : slot === 'H' ? 'Monster slot animations' : slot === 'L' ? 'Animal slot animations' : slot === 'P' ? 'Player characters, hair and equipment animations' : 'All animations';
+    const direct = id => id ? 'https://drive.google.com/uc?export=download&id=' + encodeURIComponent(id) : '#';
+    document.querySelector('#catalogue-status').textContent = shown.length + ' animations';
+    document.querySelector('#animation-grid').innerHTML = shown.map(item => '<section class="notice-card"><h3 class="animation-title">' + item.name + '</h3><div class="animation-credit">By ' + (item.contributor || 'Vrark') + '</div><div class="animation-frame">' + window.vrarkAnimationPreviewImage(item) + '</div><p class="download-links"><a download href="' + direct(item.vdId) + '">Download .vd</a>' + (item.miniatureId ? '<br><a download href="' + direct(item.miniatureId) + '">Download shrink miniature</a>' : '') + '</p></section>').join('');
+  }
+</script>
+</body>
+</html>
