@@ -239,3 +239,43 @@ footer::after { content: ""; position: absolute; right: 0; bottom: 0; width: min
     opacity: .9;
   }
 }
+
+
+/* Restore the original artwork and frame outside December. */
+html[data-site-theme="classic"] {
+  background: #100d0b url("assets/backgrounds/DarkPattern.jpg") repeat;
+}
+html[data-site-theme="classic"] .site-shell {
+  width: min(1180px, calc(100% - 28px));
+  padding: 0;
+  border: 8px solid #17110e;
+  background: #211914 url("assets/legacy/brick2.png") repeat;
+}
+html[data-site-theme="classic"] .top-banner {
+  background: #3b2518 url("assets/legacy/top.png") repeat-x left top;
+  background-size: auto 163px;
+}
+html[data-site-theme="classic"] .legacy-nav {
+  background: #3a3027;
+}
+html[data-site-theme="classic"] .legacy-nav > img:not(.sidebar-sigil) {
+  display: block;
+  width: 230px;
+  height: 600px;
+}
+html[data-site-theme="classic"] .legacy-nav::after {
+  display: none;
+}
+html[data-site-theme="classic"] .site-visit-count {
+  background-image: url("assets/buttons/Page-visits.png");
+}
+html[data-site-theme="classic"] .content-panel {
+  background: var(--panel) url("assets/backgrounds/Amate Dark.jpg") repeat;
+}
+html[data-site-theme="classic"] footer {
+  background: #21150f url("assets/legacy/bottom.png") repeat-x left top;
+  background-size: auto 128px;
+}
+html[data-site-theme="classic"] footer::after {
+  display: none;
+}
