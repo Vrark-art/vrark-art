@@ -14,7 +14,7 @@
   const specialStaticCategories = new Set(['sliced art', 'spell effects', 'walls', 'animated statics']);
   const staticArt = statics.filter(item => !specialStaticCategories.has(String(item.category || '').trim().toLowerCase()));
   const onlyCategory = category => statics.filter(item => String(item.category || '').trim().toLowerCase() === category);
-  const bySlot = slot => animations.filter(item => new RegExp('(?:\\s*-\\s*|_)' + slot + '$', 'i').test(item.name || ''));
+  const bySlot = slot => animations.filter(item => String(item.slot || '').toUpperCase() === slot || new RegExp('(?:\\s*-\\s*|_)' + slot + '$', 'i').test(item.name || ''));
   const day = new Date().toISOString().slice(0, 10);
 
   function hash(value) {

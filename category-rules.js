@@ -140,7 +140,7 @@
     const rules = kind === 'animation' ? animation : statics;
     if (!slug || !rules[slug]) return items;
     return items.filter(item => {
-      if (kind === 'animation' && /^(wearables|weapons)/.test(slug) && !/(?:\s*-\s*|_)P$/i.test(String(item.name || ''))) return false;
+      if (kind === 'animation' && /^(wearables|weapons)/.test(slug) && String(item.slot || '').toUpperCase() !== 'P' && !/(?:\s*-\s*|_)P$/i.test(String(item.name || ''))) return false;
       return matches(slug, rules, item);
     });
   }

@@ -126,17 +126,51 @@ def make_wow_entries(service):
 
 
 def make_equipment_entries(service):
-    """Import P-slot equipment files and matching preview/miniature images."""
-    files = children(service, EQUIPMENT_ID)
-    previews = {Path(f["name"]).stem: f for f in files if f["mimeType"].startswith("image/") and Path(f["name"]).suffix.lower() in {".gif", ".png", ".bmp"} and Path(f["name"]).stem.lower().endswith("_p")}
-    miniatures = {Path(f["name"]).stem: f for f in files if f["mimeType"].startswith("image/") and Path(f["name"]).suffix.lower() in {".png", ".bmp"} and Path(f["name"]).stem.lower().endswith("_p")}
+    """Import P-slot equipment recursively, pairing previews beside each .vd file."""
     entries, dates = [], {}
-    for vd in (f for f in files if f["name"].lower().endswith(".vd")):
-        name = Path(vd["name"]).stem
-        preview = next((f for f in files if f["mimeType"].startswith("image/") and Path(f["name"]).stem == name and Path(f["name"]).suffix.lower() == ".gif"), previews.get(name))
-        miniature = next((f for f in files if f["mimeType"].startswith("image/") and Path(f["name"]).stem == name and Path(f["name"]).suffix.lower() in {".png", ".bmp"}), miniatures.get(name))
-        entries.append({"name": name, "vdId": vd["id"], "previewId": preview.get("id") if preview else None, "miniatureId": miniature.get("id") if miniature else None, "contributor": "Vrark"})
-        dates[vd["id"]] = latest_drive_time(vd)
+
+    def walk(folder_id):
+        files = children(service, folder_id)
+        images = [
+            item for item in files
+            if item["mimeType"].startswith("image/")
+            and Path(item["name"]).suffix.lower() in {".gif", ".png", ".bmp"}
+        ]
+        previews = {
+            Path(item["name"]).stem: item for item in images
+            if Path(item["name"]).stem.lower().endswith("_p")
+        }
+        miniatures = {
+            Path(item["name"]).stem: item for item in images
+            if Path(item["name"]).suffix.lower() in {".png", ".bmp"}
+            and Path(item["name"]).stem.lower().endswith("_p")
+        }
+        for vd in (item for item in files if item["name"].lower().endswith(".vd")):
+            name = Path(vd["name"]).stem
+            preview = next((
+                item for item in images
+                if Path(item["name"]).stem.casefold() == name.casefold()
+                and Path(item["name"]).suffix.lower() == ".gif"
+            ), previews.get(name))
+            miniature = next((
+                item for item in images
+                if Path(item["name"]).stem.casefold() == name.casefold()
+                and Path(item["name"]).suffix.lower() in {".png", ".bmp"}
+            ), miniatures.get(name))
+            entries.append({
+                "name": name,
+                "slot": "P",
+                "vdId": vd["id"],
+                "previewId": preview.get("id") if preview else None,
+                "miniatureId": miniature.get("id") if miniature else None,
+                "contributor": "Vrark",
+            })
+            dates[vd["id"]] = latest_drive_time(vd)
+
+        for folder in (item for item in files if item["mimeType"] == "application/vnd.google-apps.folder"):
+            walk(folder["id"])
+
+    walk(EQUIPMENT_ID)
     return entries, dates
 
 
@@ -158,9 +192,15 @@ def make_static_entries(service):
                 entries.append({"name": Path(name).stem, "id": item["id"], "previewId": item["id"] if is_image else None, "category": category or "Static art", "contributor": "Vrark", "mimeType": item["mimeType"], "createdTime": item.get("createdTime"), "modifiedTime": item.get("modifiedTime")})
 
     walk(STATIC_ART_ID, "")
-    for item in children(service, EQUIPMENT_ID):
-        if item["mimeType"].startswith("image/") and Path(item["name"]).stem.lower().endswith("_static"):
-            entries.append({"name": Path(item["name"]).stem[:-7].rstrip(" _-"), "id": item["id"], "previewId": item["id"], "category": "Equipment", "contributor": "Vrark", "mimeType": item["mimeType"], "createdTime": item.get("createdTime"), "modifiedTime": item.get("modifiedTime")})
+    def walk_equipment(folder_id):
+        for item in children(service, folder_id):
+            if item["mimeType"] == "application/vnd.google-apps.folder":
+                walk_equipment(item["id"])
+                continue
+            if item["mimeType"].startswith("image/") and Path(item["name"]).stem.casefold().endswith("_static"):
+                entries.append({"name": Path(item["name"]).stem[:-7].rstrip(" _-"), "id": item["id"], "previewId": item["id"], "category": "Equipment", "contributor": "Vrark", "mimeType": item["mimeType"], "createdTime": item.get("createdTime"), "modifiedTime": item.get("modifiedTime")})
+
+    walk_equipment(EQUIPMENT_ID)
     return entries
 
 

@@ -89,6 +89,8 @@ document.addEventListener('DOMContentLoaded', async function () {
   const direct = id => 'https://drive.google.com/uc?export=download&id=' + encodeURIComponent(id);
   const endpoint = 'https://vrark-art-counter.vrark-art.workers.dev';
   const slotOf = item => {
+    const explicit = String(item.slot || '').trim().toLowerCase();
+    if (explicit) return explicit;
     const match = String(item.name || '').match(/(?:^|[_ -])([HLP])$/i);
     return match ? match[1].toLowerCase() : '';
   };
