@@ -778,6 +778,10 @@ def main():
     )
     gumps = make_gump_entries(service)
     gumps.extend(make_named_gump_entries(service, [(ROOT_ID, "Vrark"), (EQUIPMENT_ID, "Vrark")] + [(folder_id, contributor) for contributor, folder_id in CONTRIBUTORS.items()]))
+    unique_gumps = {}
+    for item in gumps:
+        unique_gumps.setdefault(item["id"], item)
+    gumps = sorted(unique_gumps.values(), key=lambda item: latest_drive_time(item) or "", reverse=True)
     sounds = make_sound_entries(service)
     sound_playbacks = add_dropbox_playback_links(sounds)
     maps = make_map_entries(service)
