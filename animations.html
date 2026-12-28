@@ -17,9 +17,14 @@ const relatedDownloads=item=>{
   const hasP=String(item.slot||'').toUpperCase()==='P'||/(?:\s*-\s*|_)P$/i.test(item.name);
   if(!hasP) return '';
   const base=String(item.slot||'').toUpperCase()==='P'?String(item.name||'').trim():item.name.replace(/(?:\s*-\s*|_)P$/i,'').trim();
-  const staticItem=findNamed(window.VRARK_STATIC_CATALOGUE,base+'_static');
+  const staticItems=[
+    findNamed(window.VRARK_STATIC_CATALOGUE,base+'_static'),
+    findNamed(window.VRARK_STATIC_CATALOGUE,base+'_left_static'),
+    findNamed(window.VRARK_STATIC_CATALOGUE,base+'_right_static')
+  ].filter((value,index,all)=>value&&all.findIndex(candidate=>candidate&&candidate.id===value.id)===index);
   const gumpItem=findNamed(window.VRARK_GUMP_CATALOGUE,item.name)||findNamed(window.VRARK_GUMP_CATALOGUE,base+'_gump');
-  return (staticItem?'<br><a download href="'+direct(staticItem.id)+'">Download static item</a>':'')+(gumpItem?'<br><a download href="'+direct(gumpItem.id)+'">Download gump</a>':'');
+  const staticLinks=staticItems.map(staticItem=>{const side=String(staticItem.name||'').match(/_(left|right)$/i);return '<br><a download href="'+direct(staticItem.id)+'">Download static item'+(side?' ('+side[1].toLowerCase()+')':'')+'</a>';}).join('');
+  return staticLinks+(gumpItem?'<br><a download href="'+direct(gumpItem.id)+'">Download gump</a>':'');
 };
 document.querySelector('#heading').textContent=categoryName&&window.VRARK_CATEGORY_RULES.animation[categoryName]?window.VRARK_CATEGORY_RULES.animation[categoryName].label+' animations':slot?slot+'-slot animations':'Animations';
 document.querySelector('#page-subtitle').textContent=categoryName&&window.VRARK_CATEGORY_RULES.animation[categoryName]?'Filtered category':slot==='H'?'Monster slot animations':slot==='L'?'Animal slot animations':slot==='P'?'Player characters, hair and equipment animations':'All animations';

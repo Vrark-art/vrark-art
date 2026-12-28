@@ -617,6 +617,7 @@ def make_misc_entries(service):
 
 
 DROPBOX_TOKEN_FILE = ROOT / "dropbox_token.json"
+DROPBOX_LINK_CACHE_FILE = ROOT / "dropbox_link_cache.json"
 DROPBOX_SOUNDS_PATH = "/Sounds"
 SOUND_AUDIO_EXTENSIONS = {".wav", ".mp3", ".ogg", ".m4a", ".flac"}
 
@@ -687,8 +688,11 @@ def dropbox_playback_url(token, path, cache):
                 raise RuntimeError(f"Dropbox reported an existing link but returned none for {path}") from error
             result = result["links"][0]
         cache[path] = result["url"]
+        DROPBOX_LINK_CACHE_FILE.write_text(
+            json.dumps(cache, ensure_ascii=False, indent=2), encoding="utf-8"
+        )
         if len(cache) % 10 == 0:
-            print(f"Created or found {len(cache)} Dropbox playback links...", flush=True)
+            print(f"Saved {len(cache)} Dropbox playback links in the local cache...", flush=True)
     parsed = urllib.parse.urlsplit(cache[path])
     query = urllib.parse.parse_qs(parsed.query)
     query.pop("dl", None)
@@ -701,11 +705,12 @@ def add_dropbox_playback_links(entries):
     print(f"Reading Dropbox playback files under {DROPBOX_SOUNDS_PATH}...", flush=True)
     categories = [item for item in dropbox_list_folder(token, DROPBOX_SOUNDS_PATH) if item[".tag"] == "folder"]
     audio_urls = {}
-    links = {}
+    links = json.loads(DROPBOX_LINK_CACHE_FILE.read_text(encoding="utf-8")) if DROPBOX_LINK_CACHE_FILE.exists() else {}
     for index, category in enumerate(sorted(categories, key=lambda x: x["name"].casefold()), 1):
         files = dropbox_list_folder(token, category["path_lower"])
         audio_files = [item for item in files if item[".tag"] == "file" and Path(item["name"]).suffix.casefold() in SOUND_AUDIO_EXTENSIONS]
-        print(f"[{index}/{len(categories)}] {category['name']}: {len(audio_files)} audio files", flush=True)
+        cached = sum(item["path_lower"] in links for item in audio_files)
+        print(f"[{index}/{len(categories)}] {category['name']}: {len(audio_files)} audio files ({cached} cached links)", flush=True)
         for item in audio_files:
             audio_urls[(category["name"].casefold(), sound_key(item["name"]))] = dropbox_playback_url(token, item["path_lower"], links)
 

@@ -16,9 +16,10 @@ Optional local files:
 
 - `catalogue_snapshot.json` preserves the previous refresh baseline used to identify newly added assets for notifications. If absent, the first refresh creates a new baseline.
 - `discord_webhook.txt` enables Discord notifications. Do not commit it.
+- `dropbox_link_cache.json` stores public playback links locally so later refreshes can reuse them instead of requesting each link again. It is ignored by Git; do not commit it.
 
 These local files are excluded by `.gitignore`. Deleted Drive files disappear from the page, newly uploaded files are added on the next refresh, and the `Sliced art` branch is intentionally excluded.
 
 ## Sound catalogue sources
 
-The main refresher reads downloadable sounds from the Google Drive `Sounds` folder and playback files from the Dropbox app folder `Sounds/`. Effects and Music are standalone audio files; Creatures ZIP sets remain in Drive with matching preview WAVs in Dropbox, such as `Badger.zip` and `Badger_preview.wav`. Drive IDs remain on download links so the existing site counter can count them. The optional `refresh_sound_catalogue.py` updates only this catalogue. Do not add `dropbox_token.json` or `assets/sounds/` to Git.
+The main refresher reads downloadable sounds from the Google Drive `Sounds` folder and playback files from the Dropbox app folder `Sounds/`. Effects and Music are standalone audio files; Creatures ZIP sets remain in Drive with matching preview WAVs in Dropbox, such as `Badger.zip` and `Badger_preview.wav`. Drive IDs remain on download links so the existing site counter can count them. The optional `refresh_sound_catalogue.py` updates only this catalogue. Do not add `dropbox_token.json`, `dropbox_link_cache.json` or `assets/sounds/` to Git.
