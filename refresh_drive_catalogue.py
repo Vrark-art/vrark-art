@@ -786,7 +786,12 @@ def main():
     unique_gumps = {}
     for item in gumps:
         unique_gumps.setdefault(item["id"], item)
-    gumps = sorted(unique_gumps.values(), key=lambda item: latest_drive_time(item) or "", reverse=True)
+    sorted_gumps = sorted(unique_gumps.values(), key=lambda item: latest_drive_time(item) or "", reverse=True)
+    unique_gump_names = {}
+    for item in sorted_gumps:
+        key = (str(item.get("contributor", "")).strip().casefold(), str(item.get("name", "")).strip().casefold())
+        unique_gump_names.setdefault(key, item)
+    gumps = list(unique_gump_names.values())
     sounds = make_sound_entries(service)
     sound_playbacks = add_dropbox_playback_links(sounds)
     maps = make_map_entries(service)
