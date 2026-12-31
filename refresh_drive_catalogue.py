@@ -29,6 +29,7 @@ ROOT_ID = "1Ul1f-0Q7wg9_R19sMJXd4LPbbtc5Fwo2"
 WOW_EXPORT_ID = "1bd1EjfHBvbawVvwzMkYFwZIh3E4NxRfx"
 EQUIPMENT_ID = "1o4bDBFEEvejpungLx23uYFULPAgNrtyU"
 STATIC_ART_ID = "1bjh2n_k0BG-dkIqCAr8m_rJTR-VPxiwc"
+DOORS_ID = "1oWMeS7N4y8AWqwU5AvXG9KBHzsNgc0-6"
 SLICED_ART_ID = "1GgBNBylziHEEIu29JEjV4lgiCUEaZzrR"
 ANIMATED_STATICS_ID = "147CNeWolbxxNbhaZWlc2ehc9MeHZoV6U"
 SPELL_EFFECTS_ID = "1otxIR-lr0h118pmL_YANSkyg7RwAMwhn"
@@ -181,7 +182,7 @@ def make_static_entries(service):
     def walk(folder_id, category):
         for item in children(service, folder_id):
             if item["mimeType"] == "application/vnd.google-apps.folder":
-                if item["name"].strip().lower() not in {"sliced art", "walls"}:
+                if item["name"].strip().lower() not in {"sliced art", "walls", "doors"}:
                     walk(item["id"], category or item["name"])
                 continue
             name = item["name"]
@@ -775,6 +776,7 @@ def main():
     static = (
         make_static_entries(service)
         + make_sliced_static_entries(service)
+        + make_paired_static_entries(service, DOORS_ID, "doors")
         + make_paired_static_entries(service, ANIMATED_STATICS_ID, "animated statics")
         + make_paired_static_entries(service, SPELL_EFFECTS_ID, "spell effects")
         + make_paired_static_entries(service, WALLS_ID, "walls")

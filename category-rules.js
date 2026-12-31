@@ -81,6 +81,7 @@
 
   const statics = {
     walls: { label: 'Walls', terms: ['wall'] },
+    doors: { label: 'Doors', category: 'doors' },
     furniture: {
       label: 'Furniture',
       children: ['furniture-tables', 'furniture-chairs', 'furniture-beds', 'furniture-cabinets', 'furniture-shelves', 'furniture-benches', 'furniture-other']
@@ -132,6 +133,7 @@
     const rule = rules[slug];
     if (!rule) return false;
     if (rule.uncategorised) return !Object.keys(rules).some(key => key !== 'uncategorised' && matches(key, rules, item));
+    if (rule.category && String(item.category || '').trim().toLowerCase() === rule.category) return true;
     if (rule.terms && rule.terms.some(term => textOf(item).includes(term))) return true;
     return Boolean(rule.children && rule.children.some(child => matches(child, rules, item)));
   }

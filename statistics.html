@@ -29,6 +29,7 @@
     <p class="statistics-line"><strong>Most downloaded animated statics:</strong> <span id="top-animated-statics">…</span></p>
     <p class="statistics-line"><strong>Most downloaded spell effects:</strong> <span id="top-spell-effects">…</span></p>
     <p class="statistics-line"><strong>Most downloaded wall sets:</strong> <span id="top-walls">…</span></p>
+    <p class="statistics-line"><strong>Most downloaded doors:</strong> <span id="top-doors">…</span></p>
     <p class="statistics-line"><strong>Most downloaded gump art:</strong> <span id="top-gump">…</span></p>
     <p class="statistics-line"><strong>Most downloaded tool:</strong> <span id="top-tool">…</span></p>
     <p class="statistics-line"><strong>Most downloaded sound effect:</strong> <span id="top-sound-effect">…</span></p>
@@ -96,7 +97,7 @@ document.addEventListener('DOMContentLoaded', async function () {
   };
   const detailedItems = [
     ...gumps,
-    ...statics.filter(item => ['sliced art', 'animated statics', 'spell effects', 'walls'].includes(String(item.category || '').trim().toLowerCase())),
+    ...statics.filter(item => ['sliced art', 'animated statics', 'spell effects', 'walls', 'doors'].includes(String(item.category || '').trim().toLowerCase())),
     ...animations.filter(item => slotOf(item) === 'p'),
     ...resources
   ];
@@ -120,6 +121,7 @@ document.addEventListener('DOMContentLoaded', async function () {
     if (category === 'animated statics') return 'animated-statics';
     if (category === 'spell effects') return 'spell-effects';
     if (category === 'walls') return 'walls';
+    if (category === 'doors') return 'doors';
     return 'static';
   };
 
@@ -137,8 +139,8 @@ document.addEventListener('DOMContentLoaded', async function () {
       const item = byId.get(result.id);
       if (!item) return '';
       const id = item.vdId || item.id || item.downloadId;
-      const label = item.vdId ? '.vd' : (gumpIds.has(id) ? 'gump' : (item.kind === 'set' ? '.zip' : 'file'));
-      return '<section class="notice-card"><h3 class="animation-title">' + esc(item.name) + '</h3>' + (item.contributor ? '<div class="animation-credit">By ' + esc(item.contributor) + '</div>' : '') + '<div class="static-frame">' + (item.vdId ? window.vrarkAnimationPreviewImage(item) : '<img src="' + preview(item.previewId) + '" alt="' + esc(item.name) + '">') + '</div><p class="download-links"><a download href="' + direct(id) + '">Download ' + label + '</a><span class="download-count">Total downloads: ' + (result.downloads || 0) + '</span></p></section>';
+      const label = item.vdId ? '.vd' : (gumpIds.has(id) ? 'gump' : (item.kind === 'set' ? '.zip' : (staticTypeOf(item) === 'doors' ? 'door' : 'file')));
+      return '<section class="notice-card"><h3 class="animation-title">' + esc(item.name) + '</h3><div class="animation-credit">By ' + esc(item.contributor || 'Vrark') + '</div><div class="static-frame">' + (item.vdId ? window.vrarkAnimationPreviewImage(item) : '<img src="' + preview(item.previewId) + '" alt="' + esc(item.name) + '">') + '</div><p class="download-links"><a download href="' + direct(id) + '">Download ' + label + '</a><span class="download-count">Total downloads: ' + (result.downloads || 0) + '</span></p></section>';
     }).join('');
     document.querySelector('#top-downloads').innerHTML = cards || '<p>No matching catalogue entries found.</p>';
 
@@ -175,6 +177,7 @@ document.addEventListener('DOMContentLoaded', async function () {
       document.querySelector('#top-animated-statics').textContent = winnerText('animated-statics');
       document.querySelector('#top-spell-effects').textContent = winnerText('spell-effects');
       document.querySelector('#top-walls').textContent = winnerText('walls');
+      document.querySelector('#top-doors').textContent = winnerText('doors');
       document.querySelector('#top-gump').textContent = winnerText('gump');
       document.querySelector('#top-tool').textContent = winnerText('tool');
       document.querySelector('#top-sound-effect').textContent = winnerText('sound-effect');

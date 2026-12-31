@@ -10,7 +10,7 @@
 
 The script rebuilds these files in this repository folder: `drive-catalogue.js`, `drive-contributors.js`, `drive-dates.js`, `static-catalogue.js`, `gump-catalogue.js`, `sound-catalogue.js`, `maps-catalogue.js`, `misc-catalogue.js`, `tool-catalogue.js`, `site-catalogue.js`, and `program-updates.js`. Run this copy of the refresher, then review the generated files in GitHub Desktop and push them to publish the latest catalogue.
 
-The Equipment Drive folder is scanned recursively. `.vd` files are marked as P-slot animations even when their filenames have no P tag; adjacent preview/miniature images are paired by filename. Image files ending in `_static` and `_gump` are added to the Equipment static-art and gump catalogues, including when they are inside subfolders. If the same contributor has multiple gump files with the same name, the newest Drive version is kept so old replacements do not create duplicate cards or download links.
+The Equipment Drive folder is scanned recursively. `.vd` files are marked as P-slot animations even when their filenames have no P tag; adjacent preview/miniature images are paired by filename. Image files ending in `_static` and `_gump` are added to the Equipment static-art and gump catalogues, including when they are inside subfolders. The Static Art `Doors` folder is read as paired ZIP downloads and `*_preview` images, so each door appears once with its matching preview. If the same contributor has multiple gump files with the same name, the newest Drive version is kept so old replacements do not create duplicate cards or download links.
 
 Optional local files:
 
