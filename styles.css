@@ -246,10 +246,10 @@ html[data-site-theme="classic"] {
   background: #100d0b url("assets/backgrounds/DarkPattern.jpg") repeat;
 }
 html[data-site-theme="classic"] .site-shell {
-  width: min(1180px, calc(100% - 28px));
-  padding: 0;
-  border: 8px solid #17110e;
-  background: #211914 url("assets/legacy/brick2.png") repeat;
+  width: min(1650px, calc(100% - 28px));
+  padding: 9px;
+  border: 0;
+  background: url("assets/legacy/top-left-corner.png") top left no-repeat, url("assets/legacy/top-right-corner.png") top right no-repeat, url("assets/legacy/bottom-left-corner.png") bottom left no-repeat, url("assets/legacy/bottom-right-corner.png") bottom right no-repeat, url("assets/legacy/top-border.png") top center repeat-x, url("assets/legacy/bottom-border.png") bottom center repeat-x, url("assets/legacy/left-border.png") left center repeat-y, url("assets/legacy/right-border.png") right center repeat-y, #211914 url("assets/legacy/brick2.png") repeat;
 }
 html[data-site-theme="classic"] .top-banner {
   background: #3b2518 url("assets/legacy/top.png") repeat-x left top;
