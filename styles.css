@@ -279,3 +279,30 @@ html[data-site-theme="classic"] footer {
 html[data-site-theme="classic"] footer::after {
   display: none;
 }
+/* Keep the restored classic artwork responsive on small screens. */
+@media (max-width: 760px) {
+  html[data-site-theme="classic"] .site-shell {
+    width: 100%;
+    min-height: 100vh;
+    margin: 0;
+    padding: 9px;
+  }
+  html[data-site-theme="classic"] .top-banner {
+    flex: 0 0 104px;
+    height: 104px;
+    min-height: 104px;
+    background-size: auto 104px;
+  }
+  html[data-site-theme="classic"] .legacy-nav {
+    background: #3a3027 url("assets/legacy/brick2.png") repeat;
+  }
+  html[data-site-theme="classic"] .legacy-nav > img:not(.sidebar-sigil) {
+    display: none;
+  }
+  html[data-site-theme="classic"] .legacy-nav::after {
+    display: block;
+  }
+  html[data-site-theme="classic"] footer {
+    background-size: auto 92px;
+  }
+}
