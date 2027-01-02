@@ -256,15 +256,15 @@ html[data-site-theme="classic"] .top-banner {
   background-size: auto 163px;
 }
 html[data-site-theme="classic"] .legacy-nav {
-  background: #3a3027;
+  background: #3a3027 url("assets/legacy/side-repeat.png") repeat-y top left;
 }
 html[data-site-theme="classic"] .legacy-nav > img:not(.sidebar-sigil) {
-  display: block;
-  width: 230px;
-  height: 600px;
+  display: none;
 }
 html[data-site-theme="classic"] .legacy-nav::after {
-  display: none;
+  display: block;
+  top: 456px;
+  background-image: url("assets/legacy/sigil.png");
 }
 html[data-site-theme="classic"] .site-visit-count {
   background-image: url("assets/buttons/Page-visits.png");
@@ -300,6 +300,9 @@ html[data-site-theme="classic"] footer::after {
     display: none;
   }
   html[data-site-theme="classic"] .legacy-nav::after {
+    position: static;
+    top: auto;
+    left: auto;
     display: block;
   }
   html[data-site-theme="classic"] footer {
